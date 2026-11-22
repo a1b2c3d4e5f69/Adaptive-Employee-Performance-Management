@@ -211,20 +211,94 @@ public final class TaskDetailsDialog {
         VBox dialogLayout = new VBox(scroll, footer);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         pane.setContent(dialogLayout);
-        // Preserve the Employee yellow theme.
+        // =====================================================
+        // ROLE-AWARE FOOTER BUTTON THEME
+        // =====================================================
+
         if (isEmployee) {
+
             String employeeButtonStyle =
-                "-fx-background-color: #FFC700;"
-                + "-fx-text-fill: #111111;"
-                + "-fx-font-weight: bold;"
-                + "-fx-background-radius: 9;"
-                + "-fx-border-radius: 9;"
-                + "-fx-border-color: #FFC700;"
-                + "-fx-padding: 11 19;"
-                + "-fx-cursor: hand;";
+                    "-fx-background-color: #FFC700;"
+                    + "-fx-text-fill: #111111;"
+                    + "-fx-font-family: 'Plus Jakarta Sans';"
+                    + "-fx-font-size: 12px;"
+                    + "-fx-font-weight: 700;"
+                    + "-fx-background-radius: 9;"
+                    + "-fx-border-radius: 9;"
+                    + "-fx-border-color: #FFC700;"
+                    + "-fx-border-width: 1;"
+                    + "-fx-padding: 11 19;"
+                    + "-fx-cursor: hand;";
+
+            String employeeHoverStyle =
+                    "-fx-background-color: #E0A800;"
+                    + "-fx-text-fill: #111111;"
+                    + "-fx-font-family: 'Plus Jakarta Sans';"
+                    + "-fx-font-size: 12px;"
+                    + "-fx-font-weight: 700;"
+                    + "-fx-background-radius: 9;"
+                    + "-fx-border-radius: 9;"
+                    + "-fx-border-color: #E0A800;"
+                    + "-fx-border-width: 1;"
+                    + "-fx-padding: 11 19;"
+                    + "-fx-cursor: hand;";
 
             close.setStyle(employeeButtonStyle);
             view.setStyle(employeeButtonStyle);
+
+            close.setOnMouseEntered(e ->
+                    close.setStyle(employeeHoverStyle)
+            );
+
+            close.setOnMouseExited(e ->
+                    close.setStyle(employeeButtonStyle)
+            );
+
+            view.setOnMouseEntered(e ->
+                    view.setStyle(employeeHoverStyle)
+            );
+
+            view.setOnMouseExited(e ->
+                    view.setStyle(employeeButtonStyle)
+            );
+
+        } else if (isManager) {
+
+            String managerButtonStyle =
+                    "-fx-background-color: #0F766E;"
+                    + "-fx-text-fill: #FFFFFF;"
+                    + "-fx-font-family: 'Plus Jakarta Sans';"
+                    + "-fx-font-size: 12px;"
+                    + "-fx-font-weight: 700;"
+                    + "-fx-background-radius: 9;"
+                    + "-fx-border-radius: 9;"
+                    + "-fx-border-color: #0F766E;"
+                    + "-fx-border-width: 1;"
+                    + "-fx-padding: 11 22;"
+                    + "-fx-cursor: hand;";
+
+            String managerHoverStyle =
+                    "-fx-background-color: #115E59;"
+                    + "-fx-text-fill: #FFFFFF;"
+                    + "-fx-font-family: 'Plus Jakarta Sans';"
+                    + "-fx-font-size: 12px;"
+                    + "-fx-font-weight: 700;"
+                    + "-fx-background-radius: 9;"
+                    + "-fx-border-radius: 9;"
+                    + "-fx-border-color: #115E59;"
+                    + "-fx-border-width: 1;"
+                    + "-fx-padding: 11 22;"
+                    + "-fx-cursor: hand;";
+
+            close.setStyle(managerButtonStyle);
+
+            close.setOnMouseEntered(e ->
+                    close.setStyle(managerHoverStyle)
+            );
+
+            close.setOnMouseExited(e ->
+                    close.setStyle(managerButtonStyle)
+            );
         }
 
         Task<JSONObject[]> fetch = new Task<>() {
@@ -499,12 +573,25 @@ public final class TaskDetailsDialog {
         panel.getChildren().add(info);
 
         if (level == 2) {
+            String explanationText;
+
+            if ("Pending".equalsIgnoreCase(decision.trim())) {
+                explanationText = "Awaiting manager review.";
+            } else if ("Adjustment Planned".equalsIgnoreCase(decision.trim())) {
+                explanationText =
+                        "Your manager has recorded an adjustment plan. "
+                        + "The task and deadline have not been automatically changed.";
+            } else if ("No Adjustment".equalsIgnoreCase(decision.trim())) {
+                explanationText =
+                        "Your manager has reviewed the escalation. "
+                        + "The current task and deadline remain unchanged.";
+            } else {
+                explanationText = "Manager decision: " + decision;
+            }
+
             Label explanation = label(
-                "Adjustment Planned".equalsIgnoreCase(decision)
-                    ? "Your manager has proposed reducing task complexity. "
-                        + "The task has not been automatically modified."
-                    : "Your manager has reviewed the escalation.",
-                12, MUTED, false
+                    explanationText,
+                    12, MUTED, false
             );
 
             explanation.setWrapText(true);
@@ -668,8 +755,7 @@ public final class TaskDetailsDialog {
             }
         }
 
-        boolean managerActionsLocked =
-                taskClosed || deadlinePassed;
+        boolean managerActionsLocked = taskClosed;
 
         if (managerActionsLocked) {
 

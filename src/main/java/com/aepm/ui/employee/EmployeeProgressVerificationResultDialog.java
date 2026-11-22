@@ -669,9 +669,14 @@ public final class EmployeeProgressVerificationResultDialog {
                 );
 
         closeButton.setStyle(
-                "-fx-background-color: #111827;"
-                        + "-fx-text-fill: #FBBF24;"
+                "-fx-background-color: #FFC700;"
+                        + "-fx-text-fill: #111111;"
+                        + "-fx-font-family: 'Plus Jakarta Sans';"
+                        + "-fx-font-size: 12px;"
                         + "-fx-font-weight: 700;"
+                        + "-fx-border-color: #FFC700;"
+                        + "-fx-border-width: 1;"
+                        + "-fx-border-radius: 9;"
                         + "-fx-background-radius: 9;"
                         + "-fx-padding: 11 30;"
                         + "-fx-cursor: hand;"

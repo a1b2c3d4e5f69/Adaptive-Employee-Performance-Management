@@ -273,12 +273,18 @@ public final class ManagerProgressVerificationDialog {
         DialogPane pane =
                 dialog.getDialogPane();
 
-        pane.setPrefWidth(
-                920
+        pane.setPrefSize(
+                820,
+                680
         );
 
-        pane.setPrefHeight(
-                840
+        pane.setMinSize(
+                720,
+                560
+        );
+
+        dialog.setResizable(
+                true
         );
 
         pane.setStyle(
@@ -1769,12 +1775,11 @@ public final class ManagerProgressVerificationDialog {
         task.setOnSucceeded(
                 event -> {
 
-                    button.setDisable(
-                            false
-                    );
+                button.setDisable(
+                        false
+                );
 
-
-                    try {
+                try {
 
                         Desktop
                                 .getDesktop()
@@ -1783,14 +1788,14 @@ public final class ManagerProgressVerificationDialog {
                                                 .toFile()
                                 );
 
-                    } catch (Exception e) {
+                } catch (Exception e) {
 
                         showError(
                                 owner,
                                 "Unable to Open",
                                 e.getMessage()
                         );
-                    }
+                }
                 }
         );
 
@@ -1838,11 +1843,11 @@ public final class ManagerProgressVerificationDialog {
     // =========================================================
 
     private static void runAction(
-            Window owner,
-            Dialog<Void> dialog,
-            ReviewAction action,
-            String success
-    ) {
+                Window owner,
+                Dialog<Void> dialog,
+                ReviewAction action,
+                String success
+        ) {
 
         dialog
                 .getDialogPane()
@@ -1854,53 +1859,24 @@ public final class ManagerProgressVerificationDialog {
         Task<Void> task =
                 new Task<>() {
 
-                    @Override
-                    protected Void call()
-                            throws Exception {
+                        @Override
+                        protected Void call()
+                                throws Exception {
 
                         action.run();
 
                         return null;
-                    }
+                        }
                 };
 
 
         task.setOnSucceeded(
                 event -> {
 
-                    dialog.close();
-
-
-                    Alert alert =
-                            new Alert(
-                                    Alert.AlertType.INFORMATION
-                            );
-
-
-                    if (owner != null) {
-
-                        alert.initOwner(
-                                owner
-                        );
-                    }
-
-
-                    alert.setTitle(
-                            "Success"
-                    );
-
-
-                    alert.setHeaderText(
-                            null
-                    );
-
-
-                    alert.setContentText(
-                            success
-                    );
-
-
-                    alert.showAndWait();
+                        // Review action completed successfully.
+                        // Close this dialog only.
+                        // Do NOT open the old empty JavaFX Success popup.
+                        dialog.close();
                 }
         );
 
@@ -1908,24 +1884,24 @@ public final class ManagerProgressVerificationDialog {
         task.setOnFailed(
                 event -> {
 
-                    dialog
-                            .getDialogPane()
-                            .setDisable(
-                                    false
-                            );
+                        dialog
+                                .getDialogPane()
+                                .setDisable(
+                                        false
+                                );
 
 
-                    Throwable error =
-                            task.getException();
+                        Throwable error =
+                                task.getException();
 
 
-                    showError(
-                            owner,
-                            "Unable to Process",
-                            error == null
-                                    ? "Unable to process verification."
-                                    : error.getMessage()
-                    );
+                        showError(
+                                owner,
+                                "Unable to Process",
+                                error == null
+                                        ? "Unable to process verification."
+                                        : error.getMessage()
+                        );
                 }
         );
 
