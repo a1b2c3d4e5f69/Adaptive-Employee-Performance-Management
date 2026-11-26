@@ -1349,16 +1349,16 @@ public class ManagerReportController {
     }
 
 
-    @FXML
-    private void handleTasks(
-            ActionEvent event
-    ) {
+        @FXML
+        private void handleTaskManagement(
+                ActionEvent event
+        ) {
 
         navigate(
                 event,
                 "/fxml/manager/managerTask.fxml"
         );
-    }
+        }
 
 
     @FXML
@@ -1387,6 +1387,29 @@ public class ManagerReportController {
                 "Manager Dashboard not implemented yet."
         );
     }
+
+        @FXML
+        private void handleDeadlineEscalation(
+                ActionEvent event
+        ) {
+
+        navigate(
+                event,
+                "/fxml/manager/managerDeadlineEscalation.fxml"
+        );
+        }
+
+
+        @FXML
+        private void handleChat(
+                ActionEvent event
+        ) {
+
+        navigate(
+                event,
+                "/fxml/manager/managerHome.fxml"
+        );
+        }
 
 
     @FXML

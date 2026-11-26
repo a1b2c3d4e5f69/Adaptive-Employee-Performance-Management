@@ -360,16 +360,14 @@ public class ManagerHomeController {
                 "/fxml/manager/managerDeadlineEscalation.fxml"
         );
         }
-
+        
         @FXML
         private void handleReports(ActionEvent event) {
 
-        Window owner =
-                ((Node) event.getSource())
-                        .getScene()
-                        .getWindow();
-
-        ManagerReportsPage.show(owner);
+        navigate(
+                event,
+                "/fxml/manager/managerReport.fxml"
+        );
         }
 
 

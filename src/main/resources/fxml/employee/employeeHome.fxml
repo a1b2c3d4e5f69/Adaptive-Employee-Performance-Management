@@ -113,6 +113,13 @@
                             styleClass="employee-nav-button"/>
 
                      <Button
+                            text="≡   Reports"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleReports"
+                            styleClass="employee-nav-button"/>
+
+                     <Button
                             fx:id="chatNavButton"
                             text="✉   Chat Center"
                             maxWidth="Infinity"

@@ -401,6 +401,23 @@ public class EmployeeHomeController {
         );
         }
 
+        @FXML
+        private void handleReports(
+                ActionEvent event
+        ) {
+
+        Stage stage =
+                (Stage) ((Node) event.getSource())
+                        .getScene()
+                        .getWindow();
+
+
+        NavigationManager.navigate(
+                stage,
+                "/fxml/employee/employeeReport.fxml"
+        );
+        }
+
 
         // =========================================================
         // CHAT ACTIVE STYLE

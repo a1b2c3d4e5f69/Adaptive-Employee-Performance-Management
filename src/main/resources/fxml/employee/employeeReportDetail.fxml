@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.ScrollPane?>
+
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox
+        xmlns:fx="http://javafx.com/fxml"
+        fx:controller="com.aepm.ui.employee.EmployeeReportDetailController"
+        prefWidth="720"
+        spacing="0"
+        stylesheets="@../../css/app.css"
+        styleClass="employee-root">
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <HBox
+            alignment="CENTER_LEFT"
+            spacing="12"
+            style="
+                -fx-background-color: #FFFFFF;
+                -fx-padding: 18 22 18 22;
+                -fx-border-color: transparent transparent #E8E5D8 transparent;
+                -fx-border-width: 0 0 1 0;
+            ">
+
+        <VBox
+                spacing="3"
+                HBox.hgrow="ALWAYS">
+
+            <Label
+                    text="My Performance Summary"
+                    styleClass="employee-section-title"/>
+
+            <Label
+                    fx:id="employeeHeaderLabel"
+                    text="Employee"
+                    styleClass="employee-page-subtitle"/>
+
+        </VBox>
+
+
+        <Button
+                text="×"
+                onAction="#handleClose"
+                styleClass="employee-button"/>
+
+    </HBox>
+
+
+    <!-- =====================================================
+         CONTENT
+         ===================================================== -->
+
+    <ScrollPane
+            fitToWidth="true"
+            hbarPolicy="NEVER"
+            vbarPolicy="AS_NEEDED"
+            prefHeight="610"
+            styleClass="employee-content-scroll">
+
+        <content>
+
+            <VBox
+                    spacing="18"
+                    style="
+                        -fx-background-color: #FFFDF7;
+                        -fx-padding: 22 24 24 24;
+                    ">
+
+
+                <!-- =================================================
+                     PERFORMANCE INFORMATION
+                     ================================================= -->
+
+                <VBox
+                        spacing="16"
+                        styleClass="employee-card">
+
+                    <VBox spacing="4">
+
+                        <Label
+                                text="Performance Information"
+                                styleClass="employee-section-title"/>
+
+                        <Label
+                                text="Review your evaluation period and overall KPI result."
+                                wrapText="true"
+                                styleClass="employee-section-subtitle"/>
+
+                    </VBox>
+
+
+                    <HBox spacing="35">
+
+                        <VBox
+                                spacing="5"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity">
+
+                            <Label
+                                    text="Employee"
+                                    styleClass="employee-field-label"/>
+
+                            <Label
+                                    fx:id="employeeLabel"
+                                    text="-"
+                                    wrapText="true"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </VBox>
+
+
+                        <VBox
+                                spacing="5"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity">
+
+                            <Label
+                                    text="Department"
+                                    styleClass="employee-field-label"/>
+
+                            <Label
+                                    fx:id="departmentLabel"
+                                    text="-"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </VBox>
+
+                    </HBox>
+
+
+                    <HBox spacing="35">
+
+                        <VBox
+                                spacing="5"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity">
+
+                            <Label
+                                    text="Evaluation Period"
+                                    styleClass="employee-field-label"/>
+
+                            <Label
+                                    fx:id="periodLabel"
+                                    text="-"
+                                    wrapText="true"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </VBox>
+
+
+                        <VBox
+                                spacing="5"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity">
+
+                            <Label
+                                    text="Overall KPI"
+                                    styleClass="employee-field-label"/>
+
+                            <Label
+                                    fx:id="overallLabel"
+                                    text="-"
+                                    styleClass="employee-kpi-value"/>
+
+                        </VBox>
+
+
+                        <VBox
+                                spacing="5"
+                                HBox.hgrow="ALWAYS"
+                                maxWidth="Infinity">
+
+                            <Label
+                                    text="Status"
+                                    styleClass="employee-field-label"/>
+
+                            <Label
+                                    fx:id="statusLabel"
+                                    text="-"
+                                    style="
+                                        -fx-background-color: #FFF3BF;
+                                        -fx-text-fill: #6B5200;
+                                        -fx-font-size: 11px;
+                                        -fx-font-weight: 700;
+                                        -fx-padding: 5 10;
+                                        -fx-background-radius: 20;
+                                    "/>
+
+                        </VBox>
+
+                    </HBox>
+
+                </VBox>
+
+
+                <!-- =================================================
+                     KPI BREAKDOWN
+                     ================================================= -->
+
+                <VBox
+                        spacing="17"
+                        styleClass="employee-card">
+
+                    <VBox spacing="4">
+
+                        <Label
+                                text="KPI Breakdown"
+                                styleClass="employee-section-title"/>
+
+                        <Label
+                                text="Performance indicators used to calculate your KPI result."
+                                styleClass="employee-section-subtitle"/>
+
+                    </VBox>
+
+
+                    <!-- PRODUCTIVITY -->
+
+                    <VBox spacing="8">
+
+                        <HBox alignment="CENTER_LEFT">
+
+                            <Label
+                                    text="Productivity"
+                                    styleClass="employee-field-label"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label
+                                    fx:id="productivityLabel"
+                                    text="-"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </HBox>
+
+
+                        <ProgressBar
+                                fx:id="productivityProgressBar"
+                                progress="0"
+                                maxWidth="Infinity"
+                                styleClass="employee-progress-bar"/>
+
+                    </VBox>
+
+
+                    <!-- TIMELINESS -->
+
+                    <VBox spacing="8">
+
+                        <HBox alignment="CENTER_LEFT">
+
+                            <Label
+                                    text="Timeliness"
+                                    styleClass="employee-field-label"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label
+                                    fx:id="timelinessLabel"
+                                    text="-"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </HBox>
+
+
+                        <ProgressBar
+                                fx:id="timelinessProgressBar"
+                                progress="0"
+                                maxWidth="Infinity"
+                                styleClass="employee-progress-bar"/>
+
+                    </VBox>
+
+
+                    <!-- COMPLETION -->
+
+                    <VBox spacing="8">
+
+                        <HBox alignment="CENTER_LEFT">
+
+                            <Label
+                                    text="Completion Rate"
+                                    styleClass="employee-field-label"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label
+                                    fx:id="completionLabel"
+                                    text="-"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </HBox>
+
+
+                        <ProgressBar
+                                fx:id="completionProgressBar"
+                                progress="0"
+                                maxWidth="Infinity"
+                                styleClass="employee-progress-bar"/>
+
+                    </VBox>
+
+
+                    <!-- ATTENDANCE -->
+
+                    <VBox spacing="8">
+
+                        <HBox alignment="CENTER_LEFT">
+
+                            <Label
+                                    text="Attendance"
+                                    styleClass="employee-field-label"/>
+
+                            <Region HBox.hgrow="ALWAYS"/>
+
+                            <Label
+                                    fx:id="attendanceLabel"
+                                    text="-"
+                                    styleClass="employee-page-subtitle"/>
+
+                        </HBox>
+
+
+                        <ProgressBar
+                                fx:id="attendanceProgressBar"
+                                progress="0"
+                                maxWidth="Infinity"
+                                styleClass="employee-progress-bar"/>
+
+                    </VBox>
+
+                </VBox>
+
+
+                <!-- =================================================
+                     MANAGER FEEDBACK
+                     ================================================= -->
+
+                <VBox
+                        spacing="12"
+                        styleClass="employee-card">
+
+                    <VBox spacing="4">
+
+                        <Label
+                                text="Manager Feedback"
+                                styleClass="employee-section-title"/>
+
+                        <Label
+                                text="Feedback provided for this performance evaluation."
+                                styleClass="employee-section-subtitle"/>
+
+                    </VBox>
+
+
+                    <VBox
+                            spacing="7"
+                            style="
+                                -fx-background-color: #FFFBEA;
+                                -fx-border-color: #F2E3A3;
+                                -fx-border-width: 1;
+                                -fx-border-radius: 8;
+                                -fx-background-radius: 8;
+                                -fx-padding: 14;
+                            ">
+
+                        <Label
+                                fx:id="feedbackLabel"
+                                text="Loading manager feedback..."
+                                wrapText="true"
+                                maxWidth="Infinity"
+                                styleClass="employee-page-subtitle"/>
+
+
+                        <Label
+                                fx:id="feedbackDateLabel"
+                                text=""
+                                styleClass="employee-helper-text"/>
+
+                    </VBox>
+
+                </VBox>
+
+
+                <HBox
+                        alignment="CENTER_RIGHT">
+
+                    <Button
+                            text="Close"
+                            onAction="#handleClose"
+                            styleClass="employee-button-primary"/>
+
+                </HBox>
+
+            </VBox>
+
+        </content>
+
+    </ScrollPane>
+
+</VBox>
