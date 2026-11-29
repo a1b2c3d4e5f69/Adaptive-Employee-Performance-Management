@@ -17,6 +17,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 
 import javafx.concurrent.Task;
+import com.aepm.util.PerformanceTimer;
 
 import javafx.event.ActionEvent;
 
@@ -550,62 +551,72 @@ public class EmployeeReportController {
 
     private void applyFilter() {
 
-        String selectedPeriod =
-                periodFilterComboBox.getValue();
+    long performanceStart =
+            PerformanceTimer.start();
 
 
-        filteredResults.setPredicate(
-                result -> {
-
-                    if (result == null) {
-                        return false;
-                    }
+    String selectedPeriod =
+            periodFilterComboBox.getValue();
 
 
-                    if (
-                            selectedPeriod == null
-                                    || "All Evaluation Periods"
-                                    .equals(
-                                            selectedPeriod
-                                    )
-                    ) {
+    filteredResults.setPredicate(
+            result -> {
 
-                        return true;
-                    }
-
-
-                    String resultPeriod =
-                            formatPeriod(
-                                    result.getEvaluationStartDate(),
-                                    result.getEvaluationEndDate()
-                            );
-
-
-                    return selectedPeriod
-                            .equals(
-                                    resultPeriod
-                            );
+                if (result == null) {
+                    return false;
                 }
+
+
+                if (
+                        selectedPeriod == null
+                                || "All Evaluation Periods"
+                                .equals(
+                                        selectedPeriod
+                                )
+                ) {
+
+                    return true;
+                }
+
+
+                String resultPeriod =
+                        formatPeriod(
+                                result.getEvaluationStartDate(),
+                                result.getEvaluationEndDate()
+                        );
+
+
+                return selectedPeriod
+                        .equals(
+                                resultPeriod
+                        );
+            }
+    );
+
+
+    updateSummary();
+
+
+    PerformanceTimer.stopMillis(
+            "Apply Report Filters",
+            performanceStart
+    );
+
+
+    if (
+            filteredResults.isEmpty()
+                    && !allResults.isEmpty()
+    ) {
+
+        showMessage(
+                "No KPI results match the selected evaluation period."
         );
 
+    } else {
 
-        updateSummary();
-
-
-        if (
-                filteredResults.isEmpty()
-                        && !allResults.isEmpty()
-        ) {
-
-            showMessage(
-                    "No KPI results match the selected evaluation period."
-            );
-
-        } else {
-
-            hideMessage();
-        }
+        hideMessage();
     }
+}
 
 
     @FXML
@@ -623,154 +634,169 @@ public class EmployeeReportController {
     // LOAD DATA
     // =========================================================
 
-    private void loadReportData() {
+   private void loadReportData() {
 
-        if (
-                currentEmployee == null
-                        || currentEmployee.getUserId() == null
-                        || currentEmployee.getUserId().isBlank()
-        ) {
+    if (
+            currentEmployee == null
+                    || currentEmployee.getUserId() == null
+                    || currentEmployee.getUserId().isBlank()
+    ) {
 
-            showMessage(
-                    "Unable to identify the current employee."
-            );
-
-            return;
-        }
-
-
-        if (
-                currentEmployee.getRoleId() != 3
-        ) {
-
-            showMessage(
-                    "An employee account is required to view this report."
-            );
-
-            return;
-        }
-
-
-        reportLoading =
-                true;
-
-
-        Task<List<KpiResult>> task =
-                new Task<>() {
-
-                    @Override
-                    protected List<KpiResult> call()
-                            throws Exception {
-
-                        return kpiService
-                                .getEmployeeResults(
-                                        currentEmployee
-                                                .getUserId()
-                                );
-                    }
-                };
-
-
-        task.setOnSucceeded(
-                event -> {
-
-                    reportLoading =
-                            false;
-
-
-                    List<KpiResult> results =
-                            task.getValue();
-
-
-                    allResults.clear();
-
-
-                    if (results != null) {
-
-                        allResults.addAll(
-                                results
-                        );
-                    }
-
-
-                    allResults.sort(
-                            Comparator.comparing(
-                                    KpiResult::getCalculatedAt,
-                                    Comparator.nullsLast(
-                                            Comparator.reverseOrder()
-                                    )
-                            )
-                    );
-
-
-                    populatePeriodFilter();
-
-                    applyFilter();
-
-                    updateTrendChart();
-
-
-                    if (allResults.isEmpty()) {
-
-                        showMessage(
-                                "No KPI report data is available yet."
-                        );
-
-                    } else {
-
-                        hideMessage();
-                    }
-                }
+        showMessage(
+                "Unable to identify the current employee."
         );
 
-
-        task.setOnFailed(
-                event -> {
-
-                    reportLoading =
-                            false;
+        return;
+    }
 
 
-                    Throwable error =
-                            task.getException();
+    if (
+            currentEmployee.getRoleId() != 3
+    ) {
 
-
-                    if (error != null) {
-                        error.printStackTrace();
-                    }
-
-
-                    allResults.clear();
-
-                    updateSummary();
-
-                    updateTrendChart();
-
-
-                    showMessage(
-                            error == null
-                                    ? "Unable to load your performance reports."
-                                    : error.getMessage()
-                    );
-                }
+        showMessage(
+                "An employee account is required to view this report."
         );
 
+        return;
+    }
 
-        Thread thread =
-                new Thread(
-                        task,
-                        "employee-report-loader"
+
+    long performanceStart =
+            PerformanceTimer.start();
+
+
+    reportLoading =
+            true;
+
+
+    Task<List<KpiResult>> task =
+            new Task<>() {
+
+                @Override
+                protected List<KpiResult> call()
+                        throws Exception {
+
+                    return kpiService
+                            .getEmployeeResults(
+                                    currentEmployee
+                                            .getUserId()
+                            );
+                }
+            };
+
+
+    task.setOnSucceeded(
+            event -> {
+
+                PerformanceTimer.stopMillis(
+                        "Load Performance Reports",
+                        performanceStart
                 );
 
 
-        thread.setDaemon(
-                true
-        );
+                reportLoading =
+                        false;
 
 
-        thread.start();
-    }
+                List<KpiResult> results =
+                        task.getValue();
 
+
+                allResults.clear();
+
+
+                if (results != null) {
+
+                    allResults.addAll(
+                            results
+                    );
+                }
+
+
+                allResults.sort(
+                        Comparator.comparing(
+                                KpiResult::getCalculatedAt,
+                                Comparator.nullsLast(
+                                        Comparator.reverseOrder()
+                                )
+                        )
+                );
+
+
+                populatePeriodFilter();
+
+                applyFilter();
+
+                updateTrendChart();
+
+
+                if (allResults.isEmpty()) {
+
+                    showMessage(
+                            "No KPI report data is available yet."
+                    );
+
+                } else {
+
+                    hideMessage();
+                }
+            }
+    );
+
+
+    task.setOnFailed(
+            event -> {
+
+                PerformanceTimer.stopMillis(
+                        "Load Performance Reports - Failed",
+                        performanceStart
+                );
+
+
+                reportLoading =
+                        false;
+
+
+                Throwable error =
+                        task.getException();
+
+
+                if (error != null) {
+                    error.printStackTrace();
+                }
+
+
+                allResults.clear();
+
+                updateSummary();
+
+                updateTrendChart();
+
+
+                showMessage(
+                        error == null
+                                ? "Unable to load your performance reports."
+                                : error.getMessage()
+                );
+            }
+    );
+
+
+    Thread thread =
+            new Thread(
+                    task,
+                    "employee-report-loader"
+            );
+
+
+    thread.setDaemon(
+            true
+    );
+
+
+    thread.start();
+}
 
     // =========================================================
     // SUMMARY
@@ -1284,157 +1310,246 @@ public class EmployeeReportController {
     }
 
 
-    private void exportReport(
-            File destination,
-            boolean pdf
-    ) {
+   private void exportReport(
+        File destination,
+        boolean pdf
+) {
 
-        if (reportLoading) {
+    if (reportLoading) {
 
-            showMessage(
-                    "Please wait until the report has finished loading."
-            );
-
-            return;
-        }
-
-
-        if (
-                currentEmployee == null
-                        || currentEmployee.getRoleId() != 3
-        ) {
-
-            showMessage(
-                    "An employee account is required."
-            );
-
-            return;
-        }
-
-
-        applyFilter();
-
-
-        List<KpiResult> results =
-                new ArrayList<>(
-                        filteredResults
-                );
-
-
-        if (results.isEmpty()) {
-
-            showMessage(
-                    "No report records are available to export."
-            );
-
-            return;
-        }
-
-
-        List<com.google.gson.JsonObject> rows =
-                results
-                        .stream()
-                        .map(
-                                result ->
-                                        ReportExportService
-                                                .record(
-                                                        currentEmployee,
-                                                        result
-                                                )
-                        )
-                        .toList();
-
-
-        List<String> metadata =
-                List.of(
-                        "Employee performance report",
-                        "Employee: "
-                                + safe(
-                                        currentEmployee.getEmployeeId()
-                                )
-                                + " - "
-                                + safe(
-                                        currentEmployee.getFullName()
-                                ),
-                        "Department: "
-                                + safe(
-                                        currentEmployee.getDepartment()
-                                ),
-                        "Evaluation period filter: "
-                                + String.valueOf(
-                                        periodFilterComboBox.getValue()
-                                ),
-                        "Generated: "
-                                + OffsetDateTime.now(),
-                        "Scope: authenticated employee's own performance records."
-                );
-
-
-        Task<Void> task =
-                new Task<>() {
-
-                    @Override
-                    protected Void call()
-                            throws Exception {
-
-                        ReportExportService.write(
-                                destination.toPath(),
-                                rows,
-                                metadata,
-                                pdf
-                        );
-
-                        return null;
-                    }
-                };
-
-
-        task.setOnSucceeded(
-                event ->
-                        showMessage(
-                                pdf
-                                        ? "PDF report exported successfully."
-                                        : "Excel report exported successfully."
-                        )
+        showMessage(
+                "Please wait until the report has finished loading."
         );
 
-
-        task.setOnFailed(
-                event -> {
-
-                    Throwable error =
-                            task.getException();
-
-
-                    if (error != null) {
-                        error.printStackTrace();
-                    }
-
-
-                    showMessage(
-                            error == null
-                                    ? "Unable to export the report."
-                                    : error.getMessage()
-                    );
-                }
-        );
-
-
-        Thread thread =
-                new Thread(
-                        task,
-                        "employee-report-exporter"
-                );
-
-
-        thread.setDaemon(
-                true
-        );
-
-
-        thread.start();
+        return;
     }
 
+
+    if (
+            currentEmployee == null
+                    || currentEmployee.getRoleId() != 3
+    ) {
+
+        showMessage(
+                "An employee account is required."
+        );
+
+        return;
+    }
+
+
+    applyFilter();
+
+
+    List<KpiResult> results =
+            new ArrayList<>(
+                    filteredResults
+            );
+
+
+    if (results.isEmpty()) {
+
+        showMessage(
+                "No report records are available to export."
+        );
+
+        return;
+    }
+
+
+    List<com.google.gson.JsonObject> rows =
+            results
+                    .stream()
+                    .map(
+                            result ->
+                                    ReportExportService
+                                            .record(
+                                                    currentEmployee,
+                                                    result
+                                            )
+                    )
+                    .toList();
+
+
+    List<String> metadata =
+            List.of(
+                    "Employee performance report",
+
+                    "Employee: "
+                            + safe(
+                                    currentEmployee.getEmployeeId()
+                            )
+                            + " - "
+                            + safe(
+                                    currentEmployee.getFullName()
+                            ),
+
+                    "Department: "
+                            + safe(
+                                    currentEmployee.getDepartment()
+                            ),
+
+                    "Evaluation period filter: "
+                            + String.valueOf(
+                                    periodFilterComboBox.getValue()
+                            ),
+
+                    "Generated: "
+                            + OffsetDateTime.now(),
+
+                    "Scope: authenticated employee's own performance records."
+            );
+
+
+    // =====================================================
+    // START PERFORMANCE TIMER
+    // =====================================================
+
+    long performanceStart =
+            PerformanceTimer.start();
+
+
+    System.out.println(
+            pdf
+                    ? "[PERFORMANCE] Starting PDF export..."
+                    : "[PERFORMANCE] Starting Excel export..."
+    );
+
+
+    Task<Void> task =
+            new Task<>() {
+
+                @Override
+                protected Void call()
+                        throws Exception {
+
+                    ReportExportService.write(
+                            destination.toPath(),
+                            rows,
+                            metadata,
+                            pdf
+                    );
+
+
+                    return null;
+                }
+            };
+
+
+    // =====================================================
+    // SUCCESS
+    // =====================================================
+
+    task.setOnSucceeded(
+            event -> {
+
+                double elapsedMs =
+                        PerformanceTimer.stopMillis(
+                                pdf
+                                        ? "Export PDF"
+                                        : "Export Excel",
+                                performanceStart
+                        );
+
+
+                showMessage(
+                        pdf
+                                ? "PDF report exported successfully."
+                                : "Excel report exported successfully."
+                );
+
+
+                System.out.println(
+                        "[REPORT EXPORT] "
+                                + (
+                                pdf
+                                        ? "PDF"
+                                        : "Excel"
+                        )
+                                + " exported successfully."
+                );
+
+
+                System.out.println(
+                        "[REPORT EXPORT] File: "
+                                + destination.getAbsolutePath()
+                );
+
+
+                System.out.printf(
+                        "[REPORT EXPORT] Time: %.2f ms%n",
+                        elapsedMs
+                );
+            }
+    );
+
+
+    // =====================================================
+    // FAILED
+    // =====================================================
+
+    task.setOnFailed(
+            event -> {
+
+                PerformanceTimer.stopMillis(
+                        pdf
+                                ? "Export PDF - Failed"
+                                : "Export Excel - Failed",
+                        performanceStart
+                );
+
+
+                Throwable error =
+                        task.getException();
+
+
+                if (error != null) {
+
+                    System.err.println(
+                            "========================================"
+                    );
+
+                    System.err.println(
+                            pdf
+                                    ? "[PDF EXPORT ERROR]"
+                                    : "[EXCEL EXPORT ERROR]"
+                    );
+
+
+                    error.printStackTrace();
+
+
+                    System.err.println(
+                            "========================================"
+                    );
+                }
+
+
+                showMessage(
+                        error == null
+                                ? "Unable to export the report."
+                                : error.getMessage()
+                );
+            }
+    );
+
+
+    Thread thread =
+            new Thread(
+                    task,
+                    pdf
+                            ? "employee-report-pdf-exporter"
+                            : "employee-report-excel-exporter"
+            );
+
+
+    thread.setDaemon(
+            true
+    );
+
+
+    thread.start();
+}
 
     // =========================================================
     // REFRESH

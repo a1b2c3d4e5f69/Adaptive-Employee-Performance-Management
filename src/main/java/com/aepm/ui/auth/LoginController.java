@@ -17,9 +17,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-
+import com.aepm.util.PerformanceTimer;
 import javafx.stage.Stage;
 import com.aepm.logic.deadline.DeadlineEscalationScheduler;
+import com.aepm.util.PerformanceTimer;
 import com.aepm.util.SessionManager;
 
 public class LoginController {
@@ -62,118 +63,173 @@ public class LoginController {
 
 
     @FXML
-    private void handleLogin() {
+private void handleLogin() {
 
-        String email =
-                emailField
-                        .getText()
-                        .trim();
+    String email =
+            emailField
+                    .getText()
+                    .trim();
 
-        String password =
-                passwordField
-                        .getText();
-
-
-        String validationMessage =
-                authService
-                        .validateLoginInput(
-                                email,
-                                password
-                        );
+    String password =
+            passwordField
+                    .getText();
 
 
-        if (validationMessage != null) {
-
-            UIHelper.showError(
-                    errorLabel,
-                    validationMessage
-            );
-
-            return;
-        }
+    String validationMessage =
+            authService
+                    .validateLoginInput(
+                            email,
+                            password
+                    );
 
 
-        UIHelper.hideMessage(
-                errorLabel
+    if (validationMessage != null) {
+
+        UIHelper.showError(
+                errorLabel,
+                validationMessage
         );
 
-
-        setLoading(true);
-
-
-        Task<User> loginTask =
-                new Task<>() {
-
-                    @Override
-                    protected User call()
-                            throws Exception {
-
-                        return authService.login(
-                                email,
-                                password
-                        );
-                    }
-                };
+        return;
+    }
 
 
-        loginTask.setOnSucceeded(event -> {
-                setLoading(false);
+    // =========================================================
+    // PERFORMANCE TIMER START
+    // =========================================================
 
-                User user = loginTask.getValue();
-
-                navigateByRole(user);
-
-                DeadlineEscalationScheduler.getInstance().stop();
-
-                System.out.println(
-                        "[Deadline Scheduler] Automatic processing is handled by Supabase."
-                );
-        });
+    long performanceStart =
+            PerformanceTimer.start();
 
 
-        loginTask.setOnFailed(
-        event -> {
-
-            setLoading(false);
-
-
-            Throwable exception =
-                    loginTask
-                            .getException();
+    UIHelper.hideMessage(
+            errorLabel
+    );
 
 
-            // =================================================
-            // PRINT FULL ERROR TO TERMINAL
-            // =================================================
+    setLoading(
+            true
+    );
 
-            if (exception != null) {
 
-                System.err.println(
-                        "========================================"
+    Task<User> loginTask =
+            new Task<>() {
+
+                @Override
+                protected User call()
+                        throws Exception {
+
+                    return authService.login(
+                            email,
+                            password
+                    );
+                }
+            };
+
+
+    // =========================================================
+    // SUCCESS
+    // =========================================================
+
+    loginTask.setOnSucceeded(
+            event -> {
+
+                setLoading(
+                        false
                 );
 
-                System.err.println(
-                        "[LOGIN ERROR]"
-                );
 
-                exception.printStackTrace();
+                User user =
+                        loginTask.getValue();
 
-                System.err.println(
-                        "========================================"
-                );
+
+                try {
+
+                    navigateByRole(
+                            user
+                    );
+
+
+                    // =================================================
+                    // TIMER STOPS AFTER ROLE PAGE NAVIGATION
+                    // =================================================
+
+                    PerformanceTimer.stopMillis(
+                            "Login",
+                            performanceStart
+                    );
+
+
+                    DeadlineEscalationScheduler
+                            .getInstance()
+                            .stop();
+
+
+                    System.out.println(
+                            "[Deadline Scheduler] Automatic processing is handled by Supabase."
+                    );
+
+                } catch (Exception e) {
+
+                    PerformanceTimer.stopMillis(
+                            "Login - Navigation Failed",
+                            performanceStart
+                    );
+
+                    throw e;
+                }
             }
+    );
 
 
-                // =================================================
-                // USER-FRIENDLY ERROR MESSAGE
-                // =================================================
+    // =========================================================
+    // FAILED
+    // =========================================================
+
+    loginTask.setOnFailed(
+            event -> {
+
+                setLoading(
+                        false
+                );
+
+
+                PerformanceTimer.stopMillis(
+                        "Login - Failed",
+                        performanceStart
+                );
+
+
+                Throwable exception =
+                        loginTask
+                                .getException();
+
+
+                if (exception != null) {
+
+                    System.err.println(
+                            "========================================"
+                    );
+
+                    System.err.println(
+                            "[LOGIN ERROR]"
+                    );
+
+                    exception.printStackTrace();
+
+                    System.err.println(
+                            "========================================"
+                    );
+                }
+
 
                 String message;
 
+
                 if (exception == null) {
 
-                        message =
-                                "Login failed.";
+                    message =
+                            "Login failed.";
 
                 } else if (
                         exception.getMessage() == null
@@ -182,15 +238,15 @@ public class LoginController {
                                 .isBlank()
                 ) {
 
-                        message =
-                                exception
-                                        .getClass()
-                                        .getSimpleName();
+                    message =
+                            exception
+                                    .getClass()
+                                    .getSimpleName();
 
                 } else {
 
-                        message =
-                                exception.getMessage();
+                    message =
+                            exception.getMessage();
                 }
 
 
@@ -198,23 +254,24 @@ public class LoginController {
                         errorLabel,
                         message
                 );
-                }
-        );
-
-        Thread thread =
-                new Thread(
-                        loginTask
-                );
+            }
+    );
 
 
-        thread.setDaemon(
-                true
-        );
+    Thread thread =
+            new Thread(
+                    loginTask,
+                    "login-task"
+            );
 
 
-        thread.start();
-    }
+    thread.setDaemon(
+            true
+    );
 
+
+    thread.start();
+}
 
     private void navigateByRole(User user) {
 

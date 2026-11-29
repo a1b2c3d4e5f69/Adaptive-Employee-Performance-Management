@@ -8,14 +8,15 @@ import com.aepm.model.KpiComponent;
 import com.aepm.model.KpiConfig;
 import com.aepm.model.KpiResult;
 import com.aepm.model.Task;
-import com.aepm.model.User;
 
+import com.aepm.util.PerformanceTimer;
 import com.aepm.util.SessionManager;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 import java.util.List;
+
 
 public class KpiCalculationService {
 
@@ -41,6 +42,10 @@ public class KpiCalculationService {
             LocalDate startDate,
             LocalDate endDate
     ) throws Exception {
+
+        // =====================================================
+        // INPUT VALIDATION
+        // =====================================================
 
         if (
                 employeeId == null
@@ -77,236 +82,282 @@ public class KpiCalculationService {
 
 
         // =====================================================
-        // ACTIVE KPI CONFIG
+        // PERFORMANCE TIMER START
         // =====================================================
 
-        List<KpiConfig> configs =
-                configService
-                        .getActiveConfigs();
+        long performanceStart =
+                PerformanceTimer.start();
 
 
-        if (
-                configs == null
-                        || configs.isEmpty()
-        ) {
+        try {
 
-            throw new IllegalStateException(
-                    "No active KPI configuration is available."
-            );
-        }
+            // =================================================
+            // ACTIVE KPI CONFIG
+            // =================================================
 
-
-        KpiConfig config =
-                configs.get(0);
+            List<KpiConfig> configs =
+                    configService
+                            .getActiveConfigs();
 
 
-        // =====================================================
-        // KPI COMPONENTS
-        // =====================================================
+            if (
+                    configs == null
+                            || configs.isEmpty()
+            ) {
 
-        List<KpiComponent> components =
-                componentService
-                        .getActiveComponentsByConfig(
-                                config.getConfigId()
-                        );
-
-
-        if (
-                components == null
-                        || components.isEmpty()
-        ) {
-
-            throw new IllegalStateException(
-                    "No active KPI components are configured."
-            );
-        }
+                throw new IllegalStateException(
+                        "No active KPI configuration is available."
+                );
+            }
 
 
-        // =====================================================
-        // EMPLOYEE TASKS
-        // =====================================================
-
-        List<Task> allTasks =
-                taskService
-                        .getAllTasks();
+            KpiConfig config =
+                    configs.get(0);
 
 
-        List<Task> employeeTasks =
-                allTasks.stream()
-                        .filter(
-                                task ->
-                                        task.getAssignedEmployeeId() != null
-                                                && employeeId.equals(
-                                                task.getAssignedEmployeeId()
-                                                        .toString()
+            // =================================================
+            // KPI COMPONENTS
+            // =================================================
+
+            List<KpiComponent> components =
+                    componentService
+                            .getActiveComponentsByConfig(
+                                    config.getConfigId()
+                            );
+
+
+            if (
+                    components == null
+                            || components.isEmpty()
+            ) {
+
+                throw new IllegalStateException(
+                        "No active KPI components are configured."
+                );
+            }
+
+
+            // =================================================
+            // EMPLOYEE TASKS
+            // =================================================
+
+            List<Task> allTasks =
+                    taskService
+                            .getAllTasks();
+
+
+            List<Task> employeeTasks =
+                    allTasks.stream()
+                            .filter(
+                                    task ->
+                                            task.getAssignedEmployeeId() != null
+                                                    && employeeId.equals(
+                                                    task.getAssignedEmployeeId()
+                                                            .toString()
+                                            )
+                            )
+                            .filter(
+                                    task ->
+                                            task.getAssignedDate() != null
+                            )
+                            .filter(
+                                    task -> {
+
+                                        LocalDate taskDate =
+                                                task.getAssignedDate()
+                                                        .toLocalDate();
+
+
+                                        return !taskDate.isBefore(
+                                                startDate
                                         )
-                        )
-                        .filter(
-                                task ->
-                                        task.getAssignedDate() != null
-                        )
-                        .filter(
-                                task -> {
-
-                                    LocalDate taskDate =
-                                            task.getAssignedDate()
-                                                    .toLocalDate();
-
-                                    return !taskDate.isBefore(
-                                            startDate
-                                    )
-                                            && !taskDate.isAfter(
-                                            endDate
-                                    );
-                                }
-                        )
-                        .toList();
+                                                && !taskDate.isAfter(
+                                                endDate
+                                        );
+                                    }
+                            )
+                            .toList();
 
 
-        if (employeeTasks.isEmpty()) {
+            if (employeeTasks.isEmpty()) {
 
-            throw new IllegalStateException(
-                    "No task data is available for the selected employee and evaluation period."
+                throw new IllegalStateException(
+                        "No task data is available for the selected employee and evaluation period."
+                );
+            }
+
+
+            // =================================================
+            // COMPONENT SCORES
+            // =================================================
+
+            double productivityScore =
+                    calculateProductivity(
+                            employeeTasks
+                    );
+
+
+            double completionRate =
+                    calculateCompletionRate(
+                            employeeTasks
+                    );
+
+
+            double timelinessScore =
+                    calculateTimeliness(
+                            employeeTasks
+                    );
+
+
+            double attendanceScore =
+                    new com.aepm.logic.attendance.AttendanceKpiService()
+                            .calculateScore(
+                                    employeeId,
+                                    startDate,
+                                    endDate
+                            );
+
+
+            // =================================================
+            // OVERALL KPI
+            // =================================================
+
+            double overallScore =
+                    calculateOverallScore(
+                            components,
+                            productivityScore,
+                            timelinessScore,
+                            completionRate,
+                            attendanceScore
+                    );
+
+
+            // =================================================
+            // PERFORMANCE STATUS
+            // =================================================
+
+            String performanceStatus;
+
+
+            if (
+                    overallScore
+                            < config.getRiskThreshold()
+            ) {
+
+                performanceStatus =
+                        "At Risk";
+
+            } else {
+
+                performanceStatus =
+                        "Normal";
+            }
+
+
+            // =================================================
+            // RESULT
+            // =================================================
+
+            KpiResult result =
+                    new KpiResult();
+
+
+            result.setEmployeeId(
+                    employeeId
             );
+
+
+            result.setConfigId(
+                    config.getConfigId()
+            );
+
+
+            result.setEvaluationStartDate(
+                    startDate
+            );
+
+
+            result.setEvaluationEndDate(
+                    endDate
+            );
+
+
+            result.setProductivityScore(
+                    round(
+                            productivityScore
+                    )
+            );
+
+
+            result.setTimelinessScore(
+                    round(
+                            timelinessScore
+                    )
+            );
+
+
+            result.setCompletionRate(
+                    round(
+                            completionRate
+                    )
+            );
+
+
+            result.setAttendanceScore(
+                    round(
+                            attendanceScore
+                    )
+            );
+
+
+            result.setOverallKpiScore(
+                    round(
+                            overallScore
+                    )
+            );
+
+
+            result.setPerformanceStatus(
+                    performanceStatus
+            );
+
+
+            result.setCalculatedAt(
+                    OffsetDateTime.now()
+            );
+
+
+            // =================================================
+            // SAVE RESULT
+            // =================================================
+
+            resultRepository.createResult(
+                    result,
+                    requireAccessToken()
+            );
+
+
+            // =================================================
+            // PERFORMANCE TIMER STOP
+            // =================================================
+
+            PerformanceTimer.stopMillis(
+                    "Calculate and Save KPI Result",
+                    performanceStart
+            );
+
+
+            return result;
+
+        } catch (Exception e) {
+
+            PerformanceTimer.stopMillis(
+                    "Calculate and Save KPI Result - Failed",
+                    performanceStart
+            );
+
+            throw e;
         }
-
-
-        // =====================================================
-        // COMPONENT SCORES
-        // =====================================================
-
-        double productivityScore =
-                calculateProductivity(
-                        employeeTasks
-                );
-
-
-        double completionRate =
-                calculateCompletionRate(
-                        employeeTasks
-                );
-
-
-        double timelinessScore =
-                calculateTimeliness(
-                        employeeTasks
-                );
-
-        double attendanceScore =
-        new com.aepm.logic.attendance.AttendanceKpiService()
-                .calculateScore(
-                        employeeId,
-                        startDate,
-                        endDate
-                );
-
-
-        // =====================================================
-        // OVERALL KPI
-        // =====================================================
-
-        double overallScore =
-                calculateOverallScore(
-                        components,
-                        productivityScore,
-                        timelinessScore,
-                        completionRate,
-                        attendanceScore
-                );
-
-
-        // =====================================================
-        // PERFORMANCE STATUS
-        // =====================================================
-
-        String performanceStatus;
-
-
-        if (
-                overallScore
-                        < config.getRiskThreshold()
-        ) {
-
-            performanceStatus =
-                    "At Risk";
-
-        } else {
-
-            performanceStatus =
-                    "Normal";
-        }
-
-
-        // =====================================================
-        // RESULT
-        // =====================================================
-
-        KpiResult result =
-                new KpiResult();
-
-
-        result.setEmployeeId(
-                employeeId
-        );
-
-        result.setConfigId(
-                config.getConfigId()
-        );
-
-        result.setEvaluationStartDate(
-                startDate
-        );
-
-        result.setEvaluationEndDate(
-                endDate
-        );
-
-        result.setProductivityScore(
-                round(
-                        productivityScore
-                )
-        );
-
-        result.setTimelinessScore(
-                round(
-                        timelinessScore
-                )
-        );
-
-        result.setCompletionRate(
-                round(
-                        completionRate
-                )
-        );
-
-        result.setAttendanceScore(
-                round(
-                        attendanceScore
-                )
-        );
-
-        result.setOverallKpiScore(
-                round(
-                        overallScore
-                )
-        );
-
-        result.setPerformanceStatus(
-                performanceStatus
-        );
-
-        result.setCalculatedAt(
-                OffsetDateTime.now()
-        );
-
-
-        resultRepository.createResult(
-                result,
-                requireAccessToken()
-        );
-
-
-        return result;
     }
 
 
@@ -419,7 +470,7 @@ public class KpiCalculationService {
 
 
     // =========================================================
-    // OVERALL
+    // OVERALL KPI
     // =========================================================
 
     private double calculateOverallScore(
@@ -494,28 +545,84 @@ public class KpiCalculationService {
 
 
     // =========================================================
-    // RESULTS
+    // GET EMPLOYEE KPI RESULTS
     // =========================================================
 
     public List<KpiResult> getEmployeeResults(
             String employeeId
     ) throws Exception {
 
-        return resultRepository
-                .getResultsByEmployee(
-                        employeeId,
-                        requireAccessToken()
-                );
+        long performanceStart =
+                PerformanceTimer.start();
+
+
+        try {
+
+            List<KpiResult> results =
+                    resultRepository
+                            .getResultsByEmployee(
+                                    employeeId,
+                                    requireAccessToken()
+                            );
+
+
+            PerformanceTimer.stopMillis(
+                    "Retrieve KPI Results",
+                    performanceStart
+            );
+
+
+            return results;
+
+        } catch (Exception e) {
+
+            PerformanceTimer.stopMillis(
+                    "Retrieve KPI Results - Failed",
+                    performanceStart
+            );
+
+            throw e;
+        }
     }
 
+
+    // =========================================================
+    // GET ALL KPI RESULTS
+    // =========================================================
 
     public List<KpiResult> getAllResults()
             throws Exception {
 
-        return resultRepository
-                .getAllResults(
-                        requireAccessToken()
-                );
+        long performanceStart =
+                PerformanceTimer.start();
+
+
+        try {
+
+            List<KpiResult> results =
+                    resultRepository
+                            .getAllResults(
+                                    requireAccessToken()
+                            );
+
+
+            PerformanceTimer.stopMillis(
+                    "Retrieve All KPI Results",
+                    performanceStart
+            );
+
+
+            return results;
+
+        } catch (Exception e) {
+
+            PerformanceTimer.stopMillis(
+                    "Retrieve All KPI Results - Failed",
+                    performanceStart
+            );
+
+            throw e;
+        }
     }
 
 
