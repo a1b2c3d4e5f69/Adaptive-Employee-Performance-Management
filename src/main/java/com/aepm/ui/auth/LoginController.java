@@ -1,6 +1,7 @@
 package com.aepm.ui.auth;
 
 import com.aepm.logic.auth.AuthService;
+import com.aepm.logic.deadline.DeadlineEscalationScheduler;
 
 import com.aepm.model.Role;
 import com.aepm.model.User;
@@ -8,20 +9,19 @@ import com.aepm.model.User;
 import com.aepm.ui.components.UIHelper;
 import com.aepm.ui.navigation.NavigationManager;
 
-import javafx.concurrent.Task;
+import com.aepm.util.PerformanceTimer;
 
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-import com.aepm.util.PerformanceTimer;
+
 import javafx.stage.Stage;
-import com.aepm.logic.deadline.DeadlineEscalationScheduler;
-import com.aepm.util.PerformanceTimer;
-import com.aepm.util.SessionManager;
 
 public class LoginController {
 
@@ -30,6 +30,12 @@ public class LoginController {
 
     @FXML
     private PasswordField passwordField;
+
+    @FXML
+    private TextField passwordVisibleField;
+
+    @FXML
+    private Button passwordEyeButton;
 
     @FXML
     private Label errorLabel;
@@ -43,6 +49,9 @@ public class LoginController {
 
     private final AuthService authService =
             new AuthService();
+
+
+    private boolean passwordVisible;
 
 
     @FXML
@@ -59,253 +68,387 @@ public class LoginController {
         loadingIndicator.setManaged(
                 false
         );
+
+        passwordVisible =
+                false;
     }
 
 
     @FXML
-private void handleLogin() {
+    private void togglePasswordVisibility() {
 
-    String email =
-            emailField
-                    .getText()
-                    .trim();
+        if (passwordVisible) {
 
-    String password =
-            passwordField
-                    .getText();
+            passwordField.setText(
+                    passwordVisibleField.getText()
+            );
 
+            passwordField.setVisible(
+                    true
+            );
 
-    String validationMessage =
-            authService
-                    .validateLoginInput(
-                            email,
-                            password
-                    );
+            passwordField.setManaged(
+                    true
+            );
 
+            passwordVisibleField.setVisible(
+                    false
+            );
 
-    if (validationMessage != null) {
+            passwordVisibleField.setManaged(
+                    false
+            );
 
-        UIHelper.showError(
-                errorLabel,
-                validationMessage
-        );
+            passwordEyeButton.setText(
+                    "👁"
+            );
 
-        return;
+            passwordVisible =
+                    false;
+
+            passwordField.requestFocus();
+
+            passwordField.positionCaret(
+                    passwordField.getText().length()
+            );
+
+        } else {
+
+            passwordVisibleField.setText(
+                    passwordField.getText()
+            );
+
+            passwordVisibleField.setVisible(
+                    true
+            );
+
+            passwordVisibleField.setManaged(
+                    true
+            );
+
+            passwordField.setVisible(
+                    false
+            );
+
+            passwordField.setManaged(
+                    false
+            );
+
+            passwordEyeButton.setText(
+                    "🙈"
+            );
+
+            passwordVisible =
+                    true;
+
+            passwordVisibleField.requestFocus();
+
+            passwordVisibleField.positionCaret(
+                    passwordVisibleField.getText().length()
+            );
+        }
     }
 
 
-    // =========================================================
-    // PERFORMANCE TIMER START
-    // =========================================================
+    @FXML
+    private void handleLogin() {
 
-    long performanceStart =
-            PerformanceTimer.start();
+        String email =
+                emailField
+                        .getText()
+                        .trim();
 
-
-    UIHelper.hideMessage(
-            errorLabel
-    );
-
-
-    setLoading(
-            true
-    );
+        String password =
+                getPassword();
 
 
-    Task<User> loginTask =
-            new Task<>() {
-
-                @Override
-                protected User call()
-                        throws Exception {
-
-                    return authService.login(
-                            email,
-                            password
-                    );
-                }
-            };
+        String validationMessage =
+                authService
+                        .validateLoginInput(
+                                email,
+                                password
+                        );
 
 
-    // =========================================================
-    // SUCCESS
-    // =========================================================
+        if (validationMessage != null) {
 
-    loginTask.setOnSucceeded(
-            event -> {
-
-                setLoading(
-                        false
-                );
-
-
-                User user =
-                        loginTask.getValue();
-
-
-                try {
-
-                    navigateByRole(
-                            user
-                    );
-
-
-                    // =================================================
-                    // TIMER STOPS AFTER ROLE PAGE NAVIGATION
-                    // =================================================
-
-                    PerformanceTimer.stopMillis(
-                            "Login",
-                            performanceStart
-                    );
-
-
-                    DeadlineEscalationScheduler
-                            .getInstance()
-                            .stop();
-
-
-                    System.out.println(
-                            "[Deadline Scheduler] Automatic processing is handled by Supabase."
-                    );
-
-                } catch (Exception e) {
-
-                    PerformanceTimer.stopMillis(
-                            "Login - Navigation Failed",
-                            performanceStart
-                    );
-
-                    throw e;
-                }
-            }
-    );
-
-
-    // =========================================================
-    // FAILED
-    // =========================================================
-
-    loginTask.setOnFailed(
-            event -> {
-
-                setLoading(
-                        false
-                );
-
-
-                PerformanceTimer.stopMillis(
-                        "Login - Failed",
-                        performanceStart
-                );
-
-
-                Throwable exception =
-                        loginTask
-                                .getException();
-
-
-                if (exception != null) {
-
-                    System.err.println(
-                            "========================================"
-                    );
-
-                    System.err.println(
-                            "[LOGIN ERROR]"
-                    );
-
-                    exception.printStackTrace();
-
-                    System.err.println(
-                            "========================================"
-                    );
-                }
-
-
-                String message;
-
-
-                if (exception == null) {
-
-                    message =
-                            "Login failed.";
-
-                } else if (
-                        exception.getMessage() == null
-                                || exception
-                                .getMessage()
-                                .isBlank()
-                ) {
-
-                    message =
-                            exception
-                                    .getClass()
-                                    .getSimpleName();
-
-                } else {
-
-                    message =
-                            exception.getMessage();
-                }
-
-
-                UIHelper.showError(
-                        errorLabel,
-                        message
-                );
-            }
-    );
-
-
-    Thread thread =
-            new Thread(
-                    loginTask,
-                    "login-task"
+            UIHelper.showError(
+                    errorLabel,
+                    validationMessage
             );
 
-
-    thread.setDaemon(
-            true
-    );
+            return;
+        }
 
 
-    thread.start();
-}
+        long performanceStart =
+                PerformanceTimer.start();
 
-    private void navigateByRole(User user) {
 
-        Stage stage = (Stage) loginButton
-                .getScene()
-                .getWindow();
+        UIHelper.hideMessage(
+                errorLabel
+        );
 
-        Role role = user.getRole();
+
+        setLoading(
+                true
+        );
+
+
+        Task<User> loginTask =
+                new Task<>() {
+
+                    @Override
+                    protected User call()
+                            throws Exception {
+
+                        return authService.login(
+                                email,
+                                password
+                        );
+                    }
+                };
+
+
+        loginTask.setOnSucceeded(
+                event -> {
+
+                    setLoading(
+                            false
+                    );
+
+
+                    User user =
+                            loginTask.getValue();
+
+
+                    try {
+
+                        navigateByRole(
+                                user
+                        );
+
+
+                        PerformanceTimer.stopMillis(
+                                "Login",
+                                performanceStart
+                        );
+
+
+                        DeadlineEscalationScheduler
+                                .getInstance()
+                                .stop();
+
+
+                        System.out.println(
+                                "[Deadline Scheduler] Automatic processing is handled by Supabase."
+                        );
+
+                    } catch (Exception e) {
+
+                        PerformanceTimer.stopMillis(
+                                "Login - Navigation Failed",
+                                performanceStart
+                        );
+
+                        showLoginFailure(
+                                e
+                        );
+                    }
+                }
+        );
+
+
+        loginTask.setOnFailed(
+                event -> {
+
+                    setLoading(
+                            false
+                    );
+
+
+                    PerformanceTimer.stopMillis(
+                            "Login - Failed",
+                            performanceStart
+                    );
+
+
+                    Throwable exception =
+                            loginTask
+                                    .getException();
+
+
+                    if (exception != null) {
+
+                        System.err.println(
+                                "========================================"
+                        );
+
+                        System.err.println(
+                                "[LOGIN ERROR]"
+                        );
+
+                        exception.printStackTrace();
+
+                        System.err.println(
+                                "========================================"
+                        );
+                    }
+
+
+                    showLoginFailure(
+                            exception
+                    );
+                }
+        );
+
+
+        Thread thread =
+                new Thread(
+                        loginTask,
+                        "login-task"
+                );
+
+
+        thread.setDaemon(
+                true
+        );
+
+
+        thread.start();
+    }
+
+
+    private String getPassword() {
+
+        return passwordVisible
+                ? passwordVisibleField.getText()
+                : passwordField.getText();
+    }
+
+
+    private void showLoginFailure(
+            Throwable exception
+    ) {
+
+        String message =
+                exception == null
+                        || exception.getMessage() == null
+                        || exception.getMessage().isBlank()
+                        ? "Login failed."
+                        : exception.getMessage();
+
+
+        UIHelper.showError(
+                errorLabel,
+                message
+        );
+
+
+        String lower =
+                message.toLowerCase();
+
+
+        String suggestion;
+
+
+        if (
+                lower.contains("invalid")
+                        || lower.contains("password")
+                        || lower.contains("credentials")
+        ) {
+
+            suggestion =
+                    "Suggestion:\n"
+                            + "• Check your email and password.\n"
+                            + "• Use Forgot Password if you cannot remember your password.";
+
+        } else if (
+                lower.contains("inactive")
+        ) {
+
+            suggestion =
+                    "Suggestion:\n"
+                            + "Please contact the administrator to reactivate your account.";
+
+        } else if (
+                lower.contains("profile")
+        ) {
+
+            suggestion =
+                    "Suggestion:\n"
+                            + "Your authentication account exists but the employee profile could not be loaded. "
+                            + "Please contact the administrator.";
+
+        } else {
+
+            suggestion =
+                    "Suggestion:\n"
+                            + "• Check your internet connection.\n"
+                            + "• Verify your login information and try again.";
+        }
+
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.ERROR
+                );
+
+
+        alert.setTitle(
+                "Sign In Failed"
+        );
+
+
+        alert.setHeaderText(
+                "Unable to sign in"
+        );
+
+
+        alert.setContentText(
+                message
+                        + "\n\n"
+                        + suggestion
+        );
+
+
+        alert.showAndWait();
+    }
+
+
+    private void navigateByRole(
+            User user
+    ) {
+
+        Stage stage =
+                (Stage) loginButton
+                        .getScene()
+                        .getWindow();
+
+
+        Role role =
+                user.getRole();
+
 
         switch (role) {
 
-                case ADMINISTRATOR -> {
+            case ADMINISTRATOR ->
+                    NavigationManager.navigate(
+                            stage,
+                            "/fxml/admin/adminHome.fxml"
+                    );
 
-                        NavigationManager.navigate(
-                                stage,
-                                "/fxml/admin/adminHome.fxml"
-                        );
-                }
+            case MANAGER ->
+                    NavigationManager.navigate(
+                            stage,
+                            "/fxml/manager/managerHome.fxml"
+                    );
 
-                case MANAGER -> {
-
-                        NavigationManager.navigate(
-                                stage,
-                                "/fxml/manager/managerHome.fxml"
-                        );
-                }
-
-                case EMPLOYEE -> {
-
-                        NavigationManager.navigate(
-                                stage,
-                                "/fxml/employee/employeeHome.fxml"
-                        );
-                }
+            case EMPLOYEE ->
+                    NavigationManager.navigate(
+                            stage,
+                            "/fxml/employee/employeeHome.fxml"
+                    );
         }
     }
 
@@ -318,26 +461,29 @@ private void handleLogin() {
                 loading
         );
 
-
         emailField.setDisable(
                 loading
         );
-
 
         passwordField.setDisable(
                 loading
         );
 
+        passwordVisibleField.setDisable(
+                loading
+        );
+
+        passwordEyeButton.setDisable(
+                loading
+        );
 
         loadingIndicator.setVisible(
                 loading
         );
 
-
         loadingIndicator.setManaged(
                 loading
         );
-
 
         loginButton.setText(
                 loading
@@ -346,17 +492,35 @@ private void handleLogin() {
         );
     }
 
+
     @FXML
     private void goToRegister() {
 
         Stage stage =
-            (Stage) loginButton
-                    .getScene()
-                    .getWindow();
+                (Stage) loginButton
+                        .getScene()
+                        .getWindow();
+
 
         NavigationManager.navigate(
-            stage,
-            "/fxml/auth/register.fxml"
+                stage,
+                "/fxml/auth/register.fxml"
+        );
+    }
+
+
+    @FXML
+    private void goToForgotPassword() {
+
+        Stage stage =
+                (Stage) loginButton
+                        .getScene()
+                        .getWindow();
+
+
+        NavigationManager.navigate(
+                stage,
+                "/fxml/auth/forgot.fxml"
         );
     }
 }

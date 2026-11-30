@@ -1,97 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Hyperlink?>
-
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-
 
 <StackPane
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="com.aepm.ui.auth.LoginController"
         styleClass="login-background">
 
-
-    <VBox
-            maxWidth="430"
-            spacing="22"
-            styleClass="login-card">
-
-
-        <!-- Logo / System -->
+    <VBox maxWidth="430" spacing="22" styleClass="login-card">
 
         <VBox spacing="6">
-
-            <Label
-                    text="AEPM"
-                    styleClass="login-logo"/>
-
+            <Label text="AEPM" styleClass="login-logo"/>
             <Label
                     text="Adaptive Employee Performance Management System"
                     wrapText="true"
                     styleClass="secondary-text"/>
-
         </VBox>
-
-
-        <!-- Header -->
 
         <VBox spacing="5">
-
-            <Label
-                    text="Welcome back"
-                    styleClass="login-title"/>
-
-            <Label
-                    text="Sign in to continue to your account."
-                    styleClass="secondary-text"/>
-
+            <Label text="Welcome back" styleClass="login-title"/>
+            <Label text="Sign in to continue to your account." styleClass="secondary-text"/>
         </VBox>
 
-
-        <!-- Email -->
-
         <VBox spacing="7">
-
-            <Label
-                    text="Email"
-                    styleClass="input-label"/>
-
+            <Label text="Email" styleClass="input-label"/>
             <TextField
                     fx:id="emailField"
                     promptText="Enter your email"
                     prefHeight="44"/>
-
         </VBox>
-
-
-        <!-- Password -->
 
         <VBox spacing="7">
 
-            <Label
-                    text="Password"
-                    styleClass="input-label"/>
+        <HBox alignment="CENTER_LEFT">
 
-            <PasswordField
-                    fx:id="passwordField"
-                    promptText="Enter your password"
-                    prefHeight="44"
-                    onAction="#handleLogin"/>
+                <Label
+                        text="Password"
+                        styleClass="input-label"/>
+
+                <HBox HBox.hgrow="ALWAYS"/>
+
+                <Hyperlink
+                        text="Forgot Password?"
+                        onAction="#goToForgotPassword"/>
+
+        </HBox>
+
+
+        <StackPane>
+
+                <PasswordField
+                        fx:id="passwordField"
+                        promptText="Enter your password"
+                        prefHeight="44"
+                        maxWidth="Infinity"
+                        onAction="#handleLogin"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <TextField
+                        fx:id="passwordVisibleField"
+                        promptText="Enter your password"
+                        prefHeight="44"
+                        maxWidth="Infinity"
+                        visible="false"
+                        managed="false"
+                        onAction="#handleLogin"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <Button
+                        fx:id="passwordEyeButton"
+                        text="👁"
+                        onAction="#togglePasswordVisibility"
+                        focusTraversable="false"
+                        StackPane.alignment="CENTER_RIGHT"
+                        style="
+                        -fx-background-color: transparent;
+                        -fx-border-color: transparent;
+                        -fx-font-size: 15px;
+                        -fx-cursor: hand;
+                        -fx-padding: 0 12 0 8;
+                        "/>
+
+        </StackPane>
 
         </VBox>
-
-
-        <!-- Error -->
 
         <Label
                 fx:id="errorLabel"
@@ -99,9 +100,6 @@
                 managed="false"
                 wrapText="true"
                 styleClass="message-error"/>
-
-
-        <!-- Login Button -->
 
         <Button
                 fx:id="loginButton"
@@ -111,44 +109,23 @@
                 onAction="#handleLogin"
                 styleClass="login-primary-button"/>
 
-        <HBox
-                alignment="CENTER"
-                spacing="5">
-            <Label
-                text="Don't have an account?"
-                styleClass="secondary-text"/>
-            
-            <Hyperlink
-                text="Create account"
-                onAction="#goToRegister"/>
-            
+        <HBox alignment="CENTER" spacing="5">
+            <Label text="Don't have an account?" styleClass="secondary-text"/>
+            <Hyperlink text="Create account" onAction="#goToRegister"/>
         </HBox>
-        <!-- Loading -->
 
-        <HBox
-                alignment="CENTER"
-                spacing="10">
-
+        <HBox alignment="CENTER" spacing="10">
             <ProgressIndicator
                     fx:id="loadingIndicator"
                     visible="false"
                     managed="false"
                     prefWidth="22"
                     prefHeight="22"/>
-
         </HBox>
 
-
         <padding>
-
-            <Insets
-                    top="36"
-                    right="36"
-                    bottom="36"
-                    left="36"/>
-
+            <Insets top="36" right="36" bottom="36" left="36"/>
         </padding>
 
     </VBox>
-
 </StackPane>

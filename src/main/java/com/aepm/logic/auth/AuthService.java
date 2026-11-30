@@ -97,7 +97,7 @@ public class AuthService {
 
         if (
                 user.getAccountStatus() != null
-                && user
+                        && user
                         .getAccountStatus()
                         .equalsIgnoreCase(
                                 "Inactive"
@@ -127,84 +127,266 @@ public class AuthService {
         return user;
     }
 
-    public void changePassword(
-        String currentPassword,
-        String newPassword
-) throws Exception {
 
-    if (SessionManager.getCurrentUser() == null) {
+    // =========================================================
+    // FORGOT PASSWORD
+    // =========================================================
 
-        throw new Exception(
-                "No user is currently logged in."
-        );
-    }
-
-
-    String email =
-            SessionManager
-                    .getCurrentUser()
-                    .getEmail();
-
-
-    if (
-            currentPassword == null
-                    || currentPassword.isBlank()
+    public String validateRecoveryEmail(
+            String email
     ) {
 
-        throw new Exception(
-                "Current password is required."
-        );
+        if (ValidationUtil.isEmpty(email)) {
+
+            return "Email is required.";
+        }
+
+
+        if (!ValidationUtil.isValidEmail(email)) {
+
+            return "Please enter a valid email address.";
+        }
+
+
+        return null;
     }
 
 
-    if (
-            newPassword == null
-                    || newPassword.isBlank()
-    ) {
+    public void requestPasswordReset(
+            String email
+    ) throws Exception {
 
-        throw new Exception(
-                "New password is required."
-        );
-    }
-
-
-    if (newPassword.length() < 6) {
-
-        throw new Exception(
-                "New password must contain at least 6 characters."
-        );
-    }
+        String validation =
+                validateRecoveryEmail(
+                        email
+                );
 
 
-    /*
-     * Verify current password first.
-     */
+        if (validation != null) {
 
-    AuthSession verificationSession =
-            authRepository.login(
-                    email,
-                    currentPassword
+            throw new Exception(
+                    validation
             );
+        }
 
 
-    if (verificationSession == null) {
-
-        throw new Exception(
-                "Current password is incorrect."
+        authRepository.requestPasswordReset(
+                email.trim()
         );
     }
 
 
-    String accessToken =
-            SessionManager
-                    .getAccessToken();
+    public String validatePasswordReset(
+            String email,
+            String recoveryCode,
+            String newPassword,
+            String confirmPassword
+    ) {
+
+        String emailValidation =
+                validateRecoveryEmail(
+                        email
+                );
 
 
-    authRepository.updatePassword(
-            accessToken,
-            newPassword
-    );
-}
+        if (emailValidation != null) {
+
+            return emailValidation;
+        }
 
 
+        if (
+                recoveryCode == null
+                        || recoveryCode.isBlank()
+        ) {
+
+            return "Recovery code is required.";
+        }
+
+
+        if (
+                newPassword == null
+                        || newPassword.isBlank()
+        ) {
+
+            return "New password is required.";
+        }
+
+
+        if (newPassword.length() < 6) {
+
+            return "New password must contain at least 6 characters.";
+        }
+
+
+        if (
+                confirmPassword == null
+                        || confirmPassword.isBlank()
+        ) {
+
+            return "Please confirm your new password.";
+        }
+
+
+        if (!newPassword.equals(confirmPassword)) {
+
+            return "New password and confirm password do not match.";
+        }
+
+
+        return null;
+    }
+
+
+    public void resetPasswordWithRecoveryCode(
+            String email,
+            String recoveryCode,
+            String newPassword
+    ) throws Exception {
+
+        if (
+                email == null
+                        || email.isBlank()
+        ) {
+
+            throw new Exception(
+                    "Email is required."
+            );
+        }
+
+
+        if (
+                recoveryCode == null
+                        || recoveryCode.isBlank()
+        ) {
+
+            throw new Exception(
+                    "Recovery code is required."
+            );
+        }
+
+
+        if (
+                newPassword == null
+                        || newPassword.isBlank()
+        ) {
+
+            throw new Exception(
+                    "New password is required."
+            );
+        }
+
+
+        if (newPassword.length() < 6) {
+
+            throw new Exception(
+                    "New password must contain at least 6 characters."
+            );
+        }
+
+
+        AuthSession recoverySession =
+                authRepository.verifyRecoveryCode(
+                        email.trim(),
+                        recoveryCode.trim()
+                );
+
+
+        if (
+                recoverySession == null
+                        || recoverySession.getAccessToken() == null
+                        || recoverySession.getAccessToken().isBlank()
+        ) {
+
+            throw new Exception(
+                    "Unable to establish the password recovery session."
+            );
+        }
+
+
+        authRepository.updatePassword(
+                recoverySession.getAccessToken(),
+                newPassword
+        );
+    }
+
+
+    // =========================================================
+    // CHANGE PASSWORD WHILE LOGGED IN
+    // =========================================================
+
+    public void changePassword(
+            String currentPassword,
+            String newPassword
+    ) throws Exception {
+
+        if (SessionManager.getCurrentUser() == null) {
+
+            throw new Exception(
+                    "No user is currently logged in."
+            );
+        }
+
+
+        String email =
+                SessionManager
+                        .getCurrentUser()
+                        .getEmail();
+
+
+        if (
+                currentPassword == null
+                        || currentPassword.isBlank()
+        ) {
+
+            throw new Exception(
+                    "Current password is required."
+            );
+        }
+
+
+        if (
+                newPassword == null
+                        || newPassword.isBlank()
+        ) {
+
+            throw new Exception(
+                    "New password is required."
+            );
+        }
+
+
+        if (newPassword.length() < 6) {
+
+            throw new Exception(
+                    "New password must contain at least 6 characters."
+            );
+        }
+
+
+        AuthSession verificationSession =
+                authRepository.login(
+                        email,
+                        currentPassword
+                );
+
+
+        if (verificationSession == null) {
+
+            throw new Exception(
+                    "Current password is incorrect."
+            );
+        }
+
+
+        String accessToken =
+                SessionManager
+                        .getAccessToken();
+
+
+        authRepository.updatePassword(
+                accessToken,
+                newPassword
+        );
+    }
 }

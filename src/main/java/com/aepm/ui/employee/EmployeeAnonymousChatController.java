@@ -3,6 +3,8 @@ package com.aepm.ui.employee;
 import com.aepm.logic.anonymous.*;
 import com.aepm.model.*;
 import com.aepm.ui.common.AnonymousUiController;
+import com.aepm.util.PerformanceTimer;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import java.util.List;
@@ -40,14 +42,76 @@ public class EmployeeAnonymousChatController extends AnonymousUiController {
             caseLabel.setText(result.report().subject()+" | "+result.report().status().value());message("Conversation refreshed.",true);
         },"Report not found or invalid reference.");
     }
-    @FXML private void handleSend() {
-        if(!authorized() || loadedReference==null || !loadedReference.equals(referenceField.getText())) return;
-        String reference=loadedReference,content=messageArea.getText();
-        if(!required(content,"Message",5000)) return;
-        run(()->chat.sendEmployee(reference,content),sent->{
-            messageArea.clear();conversationTable.getItems().add(sent);handleRefresh();
-        },"Unable to send the message. Refresh and try again. This report may no longer accept messages.");
+    @FXML
+private void handleSend() {
+
+    if (
+            !authorized()
+                    || loadedReference == null
+                    || !loadedReference.equals(
+                    referenceField.getText()
+            )
+    ) {
+
+        return;
     }
+
+
+    String reference =
+            loadedReference;
+
+    String content =
+            messageArea.getText();
+
+
+    if (
+            !required(
+                    content,
+                    "Message",
+                    5000
+            )
+    ) {
+
+        return;
+    }
+
+
+    long performanceStart =
+            PerformanceTimer.start();
+
+
+    run(
+            () ->
+                    chat.sendEmployee(
+                            reference,
+                            content
+                    ),
+
+            sent -> {
+
+                PerformanceTimer.stopMillis(
+                        "Send Anonymous Message",
+                        performanceStart
+                );
+
+
+                messageArea.clear();
+
+
+                conversationTable
+                        .getItems()
+                        .add(
+                                sent
+                        );
+
+
+                handleRefresh();
+            },
+
+            "Unable to send the message. Refresh and try again. "
+                    + "This report may no longer accept messages."
+    );
+}
     @FXML private void handleBack() {
         String reference=loadedReference;
         if(reference==null || !authorized()) {navigate("/fxml/employee/employeeAnonymousReport.fxml");return;}

@@ -21,7 +21,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
+import com.aepm.util.PerformanceTimer;
 import javafx.stage.Window;
 
 import java.awt.Desktop;
@@ -107,6 +107,8 @@ public final class ManagerProgressVerificationDialog {
             return;
         }
 
+        long performanceStart =
+        PerformanceTimer.start();
 
         ManagerProgressVerificationService service =
                 new ManagerProgressVerificationService();

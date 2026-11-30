@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -17,104 +16,124 @@
         fx:controller="com.aepm.ui.auth.RegisterController"
         styleClass="login-background">
 
-    <VBox
-            maxWidth="480"
-            spacing="16"
-            styleClass="login-card">
+    <VBox maxWidth="480" spacing="16" styleClass="login-card">
 
         <VBox spacing="5">
-
-            <Label
-                    text="AEPM"
-                    styleClass="login-logo"/>
-
-            <Label
-                    text="Create your employee account"
-                    styleClass="login-title"/>
-
-            <Label
-                    text="Enter your information to register."
-                    styleClass="secondary-text"/>
-
+            <Label text="AEPM" styleClass="login-logo"/>
+            <Label text="Create your employee account" styleClass="login-title"/>
+            <Label text="Enter your information to register." styleClass="secondary-text"/>
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Full Name"
-                   styleClass="input-label"/>
-
-            <TextField
-                    fx:id="fullNameField"
-                    promptText="Enter your full name"/>
+            <Label text="Full Name" styleClass="input-label"/>
+            <TextField fx:id="fullNameField" promptText="Enter your full name"/>
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Employee ID"
-                   styleClass="input-label"/>
-
-            <TextField
-                    fx:id="employeeIdField"
-                    promptText="Example: EMP001"/>
+            <Label text="Employee ID" styleClass="input-label"/>
+            <TextField fx:id="employeeIdField" promptText="Example: EMP001"/>
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Department"
-                   styleClass="input-label"/>
-
-            <TextField
-                    fx:id="departmentField"
-                    promptText="Enter your department"/>
+            <Label text="Department" styleClass="input-label"/>
+            <TextField fx:id="departmentField" promptText="Enter your department"/>
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Username"
-                   styleClass="input-label"/>
-
-            <TextField
-                    fx:id="usernameField"
-                    promptText="Enter your username"/>
+            <Label text="Username" styleClass="input-label"/>
+            <TextField fx:id="usernameField" promptText="Enter your username"/>
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Email"
-                   styleClass="input-label"/>
-
-            <TextField
-                    fx:id="emailField"
-                    promptText="Enter your email"/>
-        </VBox>
-
+                <Label text="Email" styleClass="input-label"/>
+                <TextField fx:id="emailField" promptText="Enter your email"/>
+                </VBox>
 
         <VBox spacing="7">
-            <Label text="Password"
-                   styleClass="input-label"/>
 
-            <PasswordField
-                    fx:id="passwordField"
-                    promptText="Enter your password"/>
+        <Label
+                text="Password"
+                styleClass="input-label"/>
+
+        <StackPane>
+
+                <PasswordField
+                        fx:id="passwordField"
+                        promptText="Enter your password"
+                        maxWidth="Infinity"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <TextField
+                        fx:id="passwordVisibleField"
+                        promptText="Enter your password"
+                        maxWidth="Infinity"
+                        visible="false"
+                        managed="false"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <Button
+                        fx:id="passwordEyeButton"
+                        text="👁"
+                        onAction="#togglePasswordVisibility"
+                        focusTraversable="false"
+                        StackPane.alignment="CENTER_RIGHT"
+                        style="
+                        -fx-background-color: transparent;
+                        -fx-border-color: transparent;
+                        -fx-font-size: 15px;
+                        -fx-cursor: hand;
+                        -fx-padding: 0 12 0 8;
+                        "/>
+
+        </StackPane>
+
         </VBox>
-
 
         <VBox spacing="7">
-            <Label text="Confirm Password"
-                   styleClass="input-label"/>
 
-            <PasswordField
-                    fx:id="confirmPasswordField"
-                    promptText="Enter your password again"/>
+        <Label
+                text="Confirm Password"
+                styleClass="input-label"/>
+
+        <StackPane>
+
+                <PasswordField
+                        fx:id="confirmPasswordField"
+                        promptText="Enter your password again"
+                        maxWidth="Infinity"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <TextField
+                        fx:id="confirmPasswordVisibleField"
+                        promptText="Enter your password again"
+                        maxWidth="Infinity"
+                        visible="false"
+                        managed="false"
+                        style="-fx-padding: 0 42 0 14;"/>
+
+                <Button
+                        fx:id="confirmPasswordEyeButton"
+                        text="👁"
+                        onAction="#toggleConfirmPasswordVisibility"
+                        focusTraversable="false"
+                        StackPane.alignment="CENTER_RIGHT"
+                        style="
+                        -fx-background-color: transparent;
+                        -fx-border-color: transparent;
+                        -fx-font-size: 15px;
+                        -fx-cursor: hand;
+                        -fx-padding: 0 12 0 8;
+                        "/>
+
+        </StackPane>
+
         </VBox>
-
 
         <Label
                 fx:id="messageLabel"
                 visible="false"
                 managed="false"
                 wrapText="true"/>
-
 
         <Button
                 fx:id="registerButton"
@@ -124,7 +143,6 @@
                 onAction="#handleRegister"
                 styleClass="button-primary"/>
 
-
         <ProgressIndicator
                 fx:id="loadingIndicator"
                 visible="false"
@@ -132,30 +150,14 @@
                 prefWidth="24"
                 prefHeight="24"/>
 
-
-        <HBox
-                alignment="CENTER"
-                spacing="5">
-
-            <Label
-                    text="Already have an account?"
-                    styleClass="secondary-text"/>
-
-            <Hyperlink
-                    text="Sign In"
-                    onAction="#goToLogin"/>
-
+        <HBox alignment="CENTER" spacing="5">
+            <Label text="Already have an account?" styleClass="secondary-text"/>
+            <Hyperlink text="Sign In" onAction="#goToLogin"/>
         </HBox>
 
-
         <padding>
-            <Insets
-                    top="30"
-                    right="36"
-                    bottom="30"
-                    left="36"/>
+            <Insets top="30" right="36" bottom="30" left="36"/>
         </padding>
 
     </VBox>
-
 </StackPane>

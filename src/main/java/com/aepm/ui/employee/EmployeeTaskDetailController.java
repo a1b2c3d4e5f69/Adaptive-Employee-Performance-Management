@@ -12,7 +12,7 @@ import com.aepm.ui.navigation.NavigationManager;
 import com.aepm.util.SessionManager;
 
 import javafx.fxml.FXML;
-
+import com.aepm.util.PerformanceTimer;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -1552,6 +1552,8 @@ public class EmployeeTaskDetailController {
                 "Submitting progress and evidence for verification..."
         );
 
+        long performanceStart = PerformanceTimer.start();
+
 
         // =====================================================
         // EVIDENCE SNAPSHOT
@@ -1615,8 +1617,13 @@ public class EmployeeTaskDetailController {
         // SUCCESS
         // =====================================================
 
+
         submitTask.setOnSucceeded(
                 event -> {
+
+                        PerformanceTimer.stopMillis(
+                        "Submit Progress With Evidence",
+                        performanceStart);
 
                         EmployeeProgressSubmissionService
                                 .SubmissionResult result =
@@ -1748,6 +1755,11 @@ public class EmployeeTaskDetailController {
 
         submitTask.setOnFailed(
                 event -> {
+                  
+                        PerformanceTimer.stopMillis(
+                            "Submit Progress With Evidence - Failed",
+                            performanceStart
+                        );
 
                 Throwable error =
                         submitTask.getException();

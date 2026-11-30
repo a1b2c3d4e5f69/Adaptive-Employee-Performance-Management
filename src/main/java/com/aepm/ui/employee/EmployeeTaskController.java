@@ -9,7 +9,7 @@ import com.aepm.model.User;
 
 import com.aepm.ui.navigation.NavigationManager;
 import com.aepm.ui.common.chat.ChatController;
-
+import com.aepm.util.PerformanceTimer;
 import com.aepm.util.SessionManager;
 
 import javafx.beans.property.SimpleStringProperty;
@@ -462,123 +462,139 @@ public class EmployeeTaskController {
     // OPEN POPUP
     // =========================================================
 
-    private void openTaskPopup(
-            Task task
-    ) {
+ private void openTaskPopup(
+        Task task
+) {
 
-        if (task == null) {
-            return;
-        }
-
-
-        try {
-
-            FXMLLoader loader =
-                    new FXMLLoader(
-                            getClass().getResource(
-                                    "/fxml/employee/employeeTaskDetail.fxml"
-                            )
-                    );
-
-
-            Parent root =
-                    loader.load();
-
-
-            EmployeeTaskDetailController controller =
-                    loader.getController();
-
-
-            String categoryName =
-                    task.getCategoryId() == null
-                            ? "-"
-                            : categoryDisplayMap.getOrDefault(
-                                    task.getCategoryId(),
-                                    "-"
-                            );
-
-
-            Stage popupStage =
-                    new Stage();
-
-
-            controller.setTask(
-                    task,
-                    categoryName,
-                    popupStage,
-                    this::loadCategoriesAndTasks
-            );
-
-
-            Scene scene =
-                    new Scene(
-                            root
-                    );
-
-
-            String css =
-                    getClass()
-                            .getResource(
-                                    "/css/app.css"
-                            )
-                            .toExternalForm();
-
-
-            scene.getStylesheets()
-                    .add(
-                            css
-                    );
-
-
-            popupStage.setScene(
-                    scene
-            );
-
-
-            popupStage.setTitle(
-                    "Task Details"
-            );
-
-
-            popupStage.initModality(
-                    Modality.WINDOW_MODAL
-            );
-
-
-            if (
-                    taskTable.getScene() != null
-                            && taskTable.getScene().getWindow() != null
-            ) {
-
-                popupStage.initOwner(
-                        taskTable
-                                .getScene()
-                                .getWindow()
-                );
-            }
-
-
-            popupStage.setResizable(
-                    false
-            );
-
-
-            popupStage.showAndWait();
-
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
-
-
-            showMessage(
-                    "Unable to open task details: "
-                            + e.getMessage()
-            );
-        }
+    if (task == null) {
+        return;
     }
 
 
+    long performanceStart =
+            PerformanceTimer.start();
+
+
+    try {
+
+        FXMLLoader loader =
+                new FXMLLoader(
+                        getClass().getResource(
+                                "/fxml/employee/employeeTaskDetail.fxml"
+                        )
+                );
+
+
+        Parent root =
+                loader.load();
+
+
+        EmployeeTaskDetailController controller =
+                loader.getController();
+
+
+        String categoryName =
+                task.getCategoryId() == null
+                        ? "-"
+                        : categoryDisplayMap.getOrDefault(
+                                task.getCategoryId(),
+                                "-"
+                        );
+
+
+        Stage popupStage =
+                new Stage();
+
+
+        controller.setTask(
+                task,
+                categoryName,
+                popupStage,
+                this::loadCategoriesAndTasks
+        );
+
+
+        Scene scene =
+                new Scene(
+                        root
+                );
+
+
+        String css =
+                getClass()
+                        .getResource(
+                                "/css/app.css"
+                        )
+                        .toExternalForm();
+
+
+        scene.getStylesheets()
+                .add(
+                        css
+                );
+
+
+        popupStage.setScene(
+                scene
+        );
+
+
+        popupStage.setTitle(
+                "Task Details"
+        );
+
+
+        popupStage.initModality(
+                Modality.WINDOW_MODAL
+        );
+
+
+        if (
+                taskTable.getScene() != null
+                        && taskTable
+                        .getScene()
+                        .getWindow() != null
+        ) {
+
+            popupStage.initOwner(
+                    taskTable
+                            .getScene()
+                            .getWindow()
+            );
+        }
+
+
+        popupStage.setResizable(
+                false
+        );
+
+
+        PerformanceTimer.stopMillis(
+                "Open Task Details",
+                performanceStart
+        );
+
+
+        popupStage.showAndWait();
+
+
+    } catch (Exception e) {
+
+        PerformanceTimer.stopMillis(
+                "Open Task Details - Failed",
+                performanceStart
+        );
+
+
+        e.printStackTrace();
+
+
+        showMessage(
+                "Unable to open task details: "
+                        + e.getMessage()
+        );
+    }
+}
     // =========================================================
     // FILTER SETUP
     // =========================================================
@@ -799,94 +815,109 @@ public class EmployeeTaskController {
 
     private void loadTasks() {
 
-        javafx.concurrent.Task<List<Task>> loadTask =
-                new javafx.concurrent.Task<>() {
-
-                    @Override
-                    protected List<Task> call()
-                            throws Exception {
-
-                        return taskService
-                                .getMyTasks();
-                    }
-                };
+    long performanceStart =
+            PerformanceTimer.start();
 
 
-        loadTask.setOnSucceeded(
-                event -> {
+    javafx.concurrent.Task<List<Task>> loadTask =
+            new javafx.concurrent.Task<>() {
 
-                    List<Task> tasks =
-                            loadTask.getValue();
+                @Override
+                protected List<Task> call()
+                        throws Exception {
 
-
-                    allTasks.clear();
-
-
-                    if (tasks != null) {
-
-                        allTasks.addAll(
-                                tasks
-                        );
-                    }
-
-
-                    applyFilters();
-
-                    taskTable.refresh();
-
-
-                    if (
-                            tasks == null
-                                    || tasks.isEmpty()
-                    ) {
-
-                        showMessage(
-                                "No tasks assigned to you."
-                        );
-
-                    } else {
-
-                        hideMessage();
-                    }
+                    return taskService
+                            .getMyTasks();
                 }
-        );
+            };
 
 
-        loadTask.setOnFailed(
-                event -> {
+    loadTask.setOnSucceeded(
+            event -> {
 
-                    Throwable error =
-                            loadTask.getException();
-
-
-                    if (error != null) {
-                        error.printStackTrace();
-                    }
+                List<Task> tasks =
+                        loadTask.getValue();
 
 
-                    showMessage(
-                            error == null
-                                    ? "Unable to load tasks."
-                                    : error.getMessage()
+                allTasks.clear();
+
+
+                if (tasks != null) {
+
+                    allTasks.addAll(
+                            tasks
                     );
                 }
-        );
 
 
-        Thread thread =
-                new Thread(
-                        loadTask
+                applyFilters();
+
+                taskTable.refresh();
+
+
+                PerformanceTimer.stopMillis(
+                        "Load My Tasks",
+                        performanceStart
                 );
 
 
-        thread.setDaemon(
-                true
-        );
+                if (
+                        tasks == null
+                                || tasks.isEmpty()
+                ) {
+
+                    showMessage(
+                            "No tasks assigned to you."
+                    );
+
+                } else {
+
+                    hideMessage();
+                }
+            }
+    );
 
 
-        thread.start();
-    }
+    loadTask.setOnFailed(
+            event -> {
 
+                PerformanceTimer.stopMillis(
+                        "Load My Tasks - Failed",
+                        performanceStart
+                );
+
+
+                Throwable error =
+                        loadTask.getException();
+
+
+                if (error != null) {
+                    error.printStackTrace();
+                }
+
+
+                showMessage(
+                        error == null
+                                ? "Unable to load tasks."
+                                : error.getMessage()
+                );
+            }
+    );
+
+
+    Thread thread =
+            new Thread(
+                    loadTask
+            );
+
+
+    thread.setDaemon(
+            true
+    );
+
+
+    thread.start();
+}
 
     // =========================================================
     // REFRESH
