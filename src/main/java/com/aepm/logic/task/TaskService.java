@@ -12,7 +12,8 @@ import java.time.OffsetDateTime;
 
 import java.util.List;
 import java.util.UUID;
-
+import com.aepm.data.task.TaskAssignmentRepository;
+import com.aepm.model.TaskAssignment;
 
 public class TaskService {
 
@@ -24,6 +25,8 @@ public class TaskService {
     private final NotificationRepository notificationRepository =
             new NotificationRepository();
 
+        private final TaskAssignmentRepository taskAssignmentRepository =
+                new TaskAssignmentRepository();
 
     // =========================================================
     // CREATE TASK
@@ -622,25 +625,214 @@ public class TaskService {
     }
 
 
-    // =========================================================
-    // CANCEL TASK
-    // =========================================================
+        // =========================================================
+        // CANCEL TASK
+        // =========================================================
 
-    public void cancelTask(
-            UUID taskId
-    ) throws Exception {
+        public void cancelTask(
+                UUID taskId
+        ) throws Exception {
 
+
+        // =====================================================
+        // VALIDATE
+        // =====================================================
 
         validateTaskId(
                 taskId
         );
 
 
+        String accessToken =
+                getAccessToken();
+
+
+        // =====================================================
+        // LOAD TASK BEFORE CANCELLING
+        //
+        // We need the task title and assigned employee
+        // before changing the task status.
+        // =====================================================
+
+        Task task =
+                taskRepository.getTaskById(
+                        taskId,
+                        accessToken
+                );
+
+
+        if (task == null) {
+
+                throw new IllegalStateException(
+                        "Task could not be found."
+                );
+        }
+
+
+        // =====================================================
+        // CANCEL TASK
+        // =====================================================
+
         taskRepository.cancelTask(
                 taskId,
-                getAccessToken()
+                accessToken
         );
-    }
+
+
+        // =====================================================
+        // NOTIFICATION
+        //
+        // Notification failure must NOT undo the successful
+        // task cancellation.
+        // =====================================================
+
+        try {
+
+                // =================================================
+                // INDIVIDUAL TASK
+                // =================================================
+
+                if (
+                        task.getAssignedEmployeeId() != null
+                ) {
+
+                UUID employeeId =
+                        task.getAssignedEmployeeId();
+
+
+                boolean created =
+                        notificationRepository.createOnce(
+                                accessToken,
+
+                                employeeId.toString(),
+
+                                "Task Cancelled",
+
+                                "The task \""
+                                        + task.getTaskTitle()
+                                        + "\" has been cancelled. "
+                                        + "No further work is required.",
+
+                                "TASK_CANCELLED",
+
+                                taskId.toString(),
+
+                                null,
+
+                                "task_cancelled:"
+                                        + taskId
+                                        + ":"
+                                        + employeeId
+                        );
+
+
+                System.out.println(
+                        "[Notification] Individual task cancellation "
+                                + "notification created: "
+                                + created
+                                + " | Employee: "
+                                + employeeId
+                );
+                }
+
+
+                // =================================================
+                // TEAM TASK
+                //
+                // Team tasks normally have:
+                // task.assignedEmployeeId == null
+                //
+                // Members are stored inside task_assignment_tbl.
+                // =================================================
+
+                else {
+
+                List<TaskAssignment> assignments =
+                        taskAssignmentRepository.getAssignments(
+                                taskId,
+                                accessToken
+                        );
+
+
+                if (
+                        assignments != null
+                                && !assignments.isEmpty()
+                ) {
+
+                        for (
+                                TaskAssignment assignment :
+                                assignments
+                        ) {
+
+                        if (
+                                assignment == null
+                                        || assignment.getEmployeeId() == null
+                        ) {
+                                continue;
+                        }
+
+
+                        UUID employeeId =
+                                assignment.getEmployeeId();
+
+
+                        boolean created =
+                                notificationRepository.createOnce(
+                                        accessToken,
+
+                                        employeeId.toString(),
+
+                                        "Team Task Cancelled",
+
+                                        "The team task \""
+                                                + task.getTaskTitle()
+                                                + "\" has been cancelled. "
+                                                + "No further work is required.",
+
+                                        "TASK_CANCELLED",
+
+                                        taskId.toString(),
+
+                                        null,
+
+                                        "task_cancelled:"
+                                                + taskId
+                                                + ":"
+                                                + employeeId
+                                );
+
+
+                        System.out.println(
+                                "[Notification] Team task cancellation "
+                                        + "notification created: "
+                                        + created
+                                        + " | Employee: "
+                                        + employeeId
+                        );
+                        }
+                }
+                }
+
+
+        } catch (Exception notificationError) {
+
+                /*
+                * IMPORTANT:
+                *
+                * The task has already been cancelled successfully.
+                * Notification failure should not make the cancellation
+                * appear to have failed.
+                */
+
+                System.err.println(
+                        "[Notification] Task was cancelled, "
+                                + "but cancellation notification failed: "
+                                + notificationError.getMessage()
+                );
+
+                notificationError.printStackTrace();
+        }
+        }
 
 
     // =========================================================

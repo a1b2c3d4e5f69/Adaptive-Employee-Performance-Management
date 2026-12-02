@@ -9,7 +9,12 @@ import com.aepm.util.SessionManager;
 
 import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleStringProperty;
+import com.aepm.ui.common.chat.ChatController;
 
+import javafx.event.ActionEvent;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.layout.BorderPane;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -49,6 +54,113 @@ public class AdminTaskCategoryController {
     @FXML
     private Label topNameLabel;
 
+@FXML
+    private BorderPane pageRoot;
+
+    @FXML
+    private Button currentNavButton;
+
+    @FXML
+    private Button chatNavButton;
+
+    private ChatController chatController;
+
+    private void setChatNavigationActive() {
+
+        if (currentNavButton != null) {
+
+            currentNavButton
+                    .getStyleClass()
+                    .removeAll(
+                            "admin-nav-button",
+                            "admin-nav-button-active"
+                    );
+
+            currentNavButton
+                    .getStyleClass()
+                    .add(
+                            "admin-nav-button"
+                    );
+        }
+
+
+        if (chatNavButton != null) {
+
+            chatNavButton
+                    .getStyleClass()
+                    .removeAll(
+                            "admin-nav-button",
+                            "admin-nav-button-active"
+                    );
+
+            chatNavButton
+                    .getStyleClass()
+                    .add(
+                            "admin-nav-button-active"
+                    );
+        }
+    }
+
+
+    @FXML
+    private void handleChat(
+            ActionEvent event
+    ) {
+
+        try {
+
+            FXMLLoader loader =
+                    new FXMLLoader(
+                            getClass().getResource(
+                                    "/fxml/common/chat.fxml"
+                            )
+                    );
+
+
+            Parent chatRoot =
+                    loader.load();
+
+
+            if (chatController != null) {
+
+                chatController.stop();
+
+                chatController = null;
+            }
+
+
+            chatController =
+                    loader.getController();
+
+
+            setChatNavigationActive();
+
+
+            pageRoot.setCenter(
+                    chatRoot
+            );
+
+
+        } catch (Exception e) {
+
+            System.err.println(
+                    "Failed to open Admin Chat Center."
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+
+    private void stopChatIfNeeded() {
+
+        if (chatController != null) {
+
+            chatController.stop();
+
+            chatController = null;
+        }
+    }
 
     // =========================================================
     // SEARCH

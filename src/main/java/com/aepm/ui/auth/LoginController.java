@@ -20,7 +20,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
-
+import com.aepm.ui.common.AEPMDialog;
 import javafx.stage.Stage;
 
 public class LoginController {
@@ -262,23 +262,20 @@ public class LoginController {
         loginTask.setOnFailed(
                 event -> {
 
-                    setLoading(
-                            false
-                    );
+                setLoading(false);
 
 
-                    PerformanceTimer.stopMillis(
-                            "Login - Failed",
-                            performanceStart
-                    );
+                PerformanceTimer.stopMillis(
+                        "Login - Failed",
+                        performanceStart
+                );
 
 
-                    Throwable exception =
-                            loginTask
-                                    .getException();
+                Throwable exception =
+                        loginTask.getException();
 
 
-                    if (exception != null) {
+                if (exception != null) {
 
                         System.err.println(
                                 "========================================"
@@ -293,12 +290,60 @@ public class LoginController {
                         System.err.println(
                                 "========================================"
                         );
-                    }
+                }
 
 
-                    showLoginFailure(
-                            exception
-                    );
+                String rawMessage;
+
+                if (exception == null) {
+
+                        rawMessage =
+                                "Login failed.";
+
+                } else if (
+                        exception.getMessage() == null
+                                || exception.getMessage().isBlank()
+                ) {
+
+                        rawMessage =
+                                exception
+                                        .getClass()
+                                        .getSimpleName();
+
+                } else {
+
+                        rawMessage =
+                                exception.getMessage();
+                }
+
+
+                // =====================================================
+                // FRIENDLY LOGIN MESSAGE
+                // =====================================================
+
+                String popupMessage =
+                        buildLoginErrorMessage(
+                                rawMessage
+                        );
+
+
+                // Keep the small inline error message
+                UIHelper.showError(
+                        errorLabel,
+                        rawMessage
+                );
+
+
+                // Professional AEPM popup
+                AEPMDialog.showError(
+                        loginButton
+                                .getScene()
+                                .getWindow(),
+
+                        "Sign In Failed",
+
+                        popupMessage
+                );
                 }
         );
 
@@ -523,4 +568,128 @@ public class LoginController {
                 "/fxml/auth/forgot.fxml"
         );
     }
+
+        private String buildLoginErrorMessage(
+                String message
+        ) {
+
+        if (
+                message == null
+                        || message.isBlank()
+        ) {
+
+                return "Unable to sign in.\n\n"
+                        + "Please check your email and password and try again.";
+        }
+
+
+        String lower =
+                message.toLowerCase();
+
+
+        // =========================================================
+        // INVALID CREDENTIALS
+        // =========================================================
+
+        if (
+                lower.contains(
+                        "invalid login credentials"
+                )
+                        || lower.contains(
+                        "invalid_credentials"
+                )
+        ) {
+
+                return "The email or password you entered is incorrect."
+                        + "\n\n"
+                        + "Suggestions:"
+                        + "\n• Check that your email address is correct."
+                        + "\n• Re-enter your password carefully."
+                        + "\n• Use Forgot Password if you cannot remember your password.";
+        }
+
+
+        // =========================================================
+        // USER PROFILE DOES NOT EXIST
+        // =========================================================
+
+        if (
+                lower.contains(
+                        "user profile does not exist"
+                )
+                        || lower.contains(
+                        "unable to load user profile"
+                )
+        ) {
+
+                return "Your authentication account exists, but the AEPM user profile "
+                        + "could not be found."
+                        + "\n\n"
+                        + "Please contact the system administrator.";
+        }
+
+
+        // =========================================================
+        // INACTIVE ACCOUNT
+        // =========================================================
+
+        if (
+                lower.contains(
+                        "inactive"
+                )
+        ) {
+
+                return "Your account is currently inactive."
+                        + "\n\n"
+                        + "Please contact the system administrator to reactivate your account.";
+        }
+
+
+        // =========================================================
+        // ROLE NOT ASSIGNED
+        // =========================================================
+
+        if (
+                lower.contains(
+                        "no role"
+                )
+                        || lower.contains(
+                        "role is assigned"
+                )
+        ) {
+
+                return "No system role is assigned to this account."
+                        + "\n\n"
+                        + "Please contact the system administrator.";
+        }
+
+
+        // =========================================================
+        // SESSION / CONNECTION
+        // =========================================================
+
+        if (
+                lower.contains(
+                        "timeout"
+                )
+                        || lower.contains(
+                        "connection"
+                )
+                        || lower.contains(
+                        "network"
+                )
+        ) {
+
+                return "AEPM could not connect to the authentication service."
+                        + "\n\n"
+                        + "Please check your internet connection and try again.";
+        }
+
+
+        // =========================================================
+        // DEFAULT
+        // =========================================================
+
+        return message;
+        }
 }
