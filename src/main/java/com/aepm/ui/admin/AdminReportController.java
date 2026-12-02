@@ -1622,22 +1622,23 @@ public class AdminReportController {
     }
 
 
-    private void navigate(
-            ActionEvent event,
-            String path
-    ) {
+        private void navigate(
+                ActionEvent event,
+                String path
+        ) {
+
+        stopChatIfNeeded();
 
         Stage stage =
                 (Stage) ((Node) event.getSource())
                         .getScene()
                         .getWindow();
 
-
         NavigationManager.navigate(
                 stage,
                 path
         );
-    }
+        }
 
 
     // =========================================================
