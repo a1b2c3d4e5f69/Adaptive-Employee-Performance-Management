@@ -741,58 +741,37 @@ public void updateTask(
             UUID taskId,
             String accessToken
     ) throws Exception {
+        if (taskId == null) {
+            throw new IllegalArgumentException("Task ID is required.");
+        }
 
-        JSONObject body =
-                new JSONObject();
+        JSONObject body = new JSONObject();
+        body.put("task_status", "Cancelled");
+        body.put("updated_at", OffsetDateTime.now().toString());
 
+        String url = AppConfig.REST_URL
+                + "/task_tbl?task_id=eq." + taskId;
 
-        body.put(
-                "task_status",
-                "Cancelled"
-        );
+        HttpRequest request = supabaseClient
+                .createAuthenticatedRequest(url, accessToken)
+                .header("Prefer", "return=representation")
+                .method("PATCH", HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
 
+        HttpResponse<String> response = supabaseClient.getHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
 
-        body.put(
-                "updated_at",
-                OffsetDateTime.now().toString()
-        );
+        validateResponse(response, "Unable to cancel task");
 
-
-        String url =
-                AppConfig.REST_URL
-                        + "/task_tbl"
-                        + "?task_id=eq."
-                        + taskId;
-
-
-        HttpRequest request =
-                supabaseClient
-                        .createAuthenticatedRequest(
-                                url,
-                                accessToken
-                        )
-                        .method(
-                                "PATCH",
-                                HttpRequest.BodyPublishers.ofString(
-                                        body.toString()
-                                )
-                        )
-                        .build();
-
-
-        HttpResponse<String> response =
-                supabaseClient
-                        .getHttpClient()
-                        .send(
-                                request,
-                                HttpResponse.BodyHandlers.ofString()
-                        );
-
-
-        validateResponse(
-                response,
-                "Unable to cancel task"
-        );
+        JSONArray rows = new JSONArray(response.body());
+        if (rows.length() != 1
+                || !taskId.toString().equals(rows.getJSONObject(0).optString("task_id"))
+                || !"Cancelled".equals(rows.getJSONObject(0).optString("task_status"))) {
+            throw new IllegalStateException(
+                    "Task was not cancelled. Please check task permissions or RLS policies."
+            );
+        }
+        // Cancellation notifications are inserted atomically by the database trigger.
     }
 
 
