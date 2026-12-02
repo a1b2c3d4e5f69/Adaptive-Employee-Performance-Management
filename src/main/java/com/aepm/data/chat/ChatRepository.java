@@ -117,6 +117,89 @@ public class ChatRepository {
     }
 
 
+
+    public List<ChatUser> getAvailableTeamChatUsers()
+            throws Exception {
+
+        String accessToken =
+                accessToken();
+
+        String url =
+                AppConfig.REST_URL
+                        + "/rpc/aepm_get_available_team_chat_users";
+
+        HttpRequest request =
+                supabaseClient
+                        .createAuthenticatedRequest(
+                                url,
+                                accessToken
+                        )
+                        .POST(
+                                HttpRequest.BodyPublishers.noBody()
+                        )
+                        .build();
+
+        HttpResponse<String> response =
+                send(
+                        request
+                );
+
+        validate(
+                response,
+                "Unable to load available team chat users"
+        );
+
+        JSONArray rows =
+                new JSONArray(
+                        response.body()
+                );
+
+        List<ChatUser> users =
+                new ArrayList<>();
+
+        for (int i = 0; i < rows.length(); i++) {
+
+            JSONObject row =
+                    rows.getJSONObject(i);
+
+            users.add(
+                    new ChatUser(
+                            uuid(
+                                    row,
+                                    "user_id"
+                            ),
+                            value(
+                                    row,
+                                    "full_name",
+                                    "User"
+                            ),
+                            value(
+                                    row,
+                                    "employee_id",
+                                    ""
+                            ),
+                            row.optInt(
+                                    "role_id",
+                                    0
+                            ),
+                            value(
+                                    row,
+                                    "department",
+                                    ""
+                            ),
+                            value(
+                                    row,
+                                    "profile_image",
+                                    ""
+                            )
+                    )
+            );
+        }
+
+        return users;
+    }
+
+
     // =========================================================
     // PRIVATE CHAT
     // =========================================================

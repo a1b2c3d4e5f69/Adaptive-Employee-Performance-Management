@@ -51,6 +51,14 @@ public class ChatService {
     }
 
 
+
+    public List<ChatUser> getAvailableTeamChatUsers()
+            throws Exception {
+
+        return repository.getAvailableTeamChatUsers();
+    }
+
+
     public List<ChatConversation> getConversations()
             throws Exception {
 

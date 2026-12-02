@@ -1553,8 +1553,16 @@ public class ChatController {
                     protected List<ChatUser> call()
                             throws Exception {
 
-                        return chatService
-                                .getAvailableChatUsers();
+                        if (teamMode) {
+
+                            return chatService
+                                    .getAvailableTeamChatUsers();
+
+                        } else {
+
+                            return chatService
+                                    .getAvailableChatUsers();
+                        }
                     }
                 };
 
@@ -1571,7 +1579,9 @@ public class ChatController {
 
                         showError(
                                 "No Users",
-                                "No available users were found."
+                                teamMode
+                                        ? "No eligible team members were found."
+                                        : "No available users were found."
                         );
 
                         return;
@@ -1601,7 +1611,7 @@ public class ChatController {
                     showError(
                             "Unable to Load Users",
                             error == null
-                                    ? "Unable to load available chat users."
+                                    ? "Unable to load available users."
                                     : error.getMessage()
                     );
                 }
@@ -1789,19 +1799,167 @@ public class ChatController {
                         ButtonType.CANCEL
                 );
 
+        dialog.getDialogPane()
+                .setPrefWidth(
+                        560
+                );
+
+        dialog.getDialogPane()
+                .setMinWidth(
+                        560
+                );
+
+
+        // =========================================================
+        // HEADER
+        // =========================================================
+
+        Label titleLabel =
+                new Label(
+                        "Create a team conversation"
+                );
+
+        titleLabel.setStyle(
+                "-fx-font-size: 20px;"
+                        + "-fx-font-weight: 800;"
+                        + "-fx-text-fill: #111827;"
+        );
+
+        Label subtitleLabel =
+                new Label(
+                        currentRoleId() == 2
+                                ? "Select administrators or employees assigned directly to you."
+                                : "Give your team a name and select the members who should participate."
+                );
+
+        subtitleLabel.setWrapText(
+                true
+        );
+
+        subtitleLabel.setStyle(
+                "-fx-font-size: 11px;"
+                        + "-fx-text-fill: #667085;"
+        );
+
+        VBox header =
+                new VBox(
+                        5,
+                        titleLabel,
+                        subtitleLabel
+                );
+
+
+        // =========================================================
+        // TEAM NAME
+        // =========================================================
+
+        Label teamNameLabel =
+                new Label(
+                        "Team Name"
+                );
+
+        teamNameLabel.setStyle(
+                "-fx-font-size: 11px;"
+                        + "-fx-font-weight: 700;"
+                        + "-fx-text-fill: #344054;"
+        );
 
         TextField teamName =
                 new TextField();
 
         teamName.setPromptText(
-                "Team name"
+                "Example: Development Team"
+        );
+
+        teamName.setPrefHeight(
+                44
+        );
+
+        teamName.setStyle(
+                "-fx-background-color: #FFFFFF;"
+                        + "-fx-border-color: #C9DAD6;"
+                        + "-fx-border-width: 1;"
+                        + "-fx-background-radius: 8;"
+                        + "-fx-border-radius: 8;"
+                        + "-fx-padding: 8 12;"
+                        + "-fx-font-size: 12px;"
+                        + "-fx-text-fill: #111111;"
+                        + "-fx-prompt-text-fill: #98A2B3;"
+                        + "-fx-focus-color: transparent;"
+                        + "-fx-faint-focus-color: transparent;"
+        );
+
+        VBox teamNameSection =
+                new VBox(
+                        7,
+                        teamNameLabel,
+                        teamName
+                );
+
+
+        // =========================================================
+        // MEMBER HEADER
+        // =========================================================
+
+        Label membersTitle =
+                new Label(
+                        "Team Members"
+                );
+
+        membersTitle.setStyle(
+                "-fx-font-size: 11px;"
+                        + "-fx-font-weight: 700;"
+                        + "-fx-text-fill: #344054;"
+        );
+
+        Label selectedCountLabel =
+                new Label(
+                        "0 selected"
+                );
+
+        selectedCountLabel.setStyle(
+                "-fx-font-size: 10px;"
+                        + "-fx-font-weight: 600;"
+                        + "-fx-text-fill: "
+                        + rolePrimaryColor()
+                        + ";"
+        );
+
+        Region memberHeaderSpacer =
+                new Region();
+
+        HBox.setHgrow(
+                memberHeaderSpacer,
+                Priority.ALWAYS
+        );
+
+        HBox memberHeader =
+                new HBox(
+                        10,
+                        membersTitle,
+                        memberHeaderSpacer,
+                        selectedCountLabel
+                );
+
+        memberHeader.setAlignment(
+                Pos.CENTER_LEFT
         );
 
 
+        // =========================================================
+        // MEMBER CARDS
+        // =========================================================
+
         VBox userBox =
                 new VBox(
-                        7
+                        8
                 );
+
+        userBox.setPadding(
+                new Insets(
+                        8
+                )
+        );
 
         List<CheckBox> choices =
                 new ArrayList<>();
@@ -1809,33 +1967,213 @@ public class ChatController {
         for (ChatUser user : users) {
 
             CheckBox option =
-                    new CheckBox(
-                            user.getFullName()
-                                    + "  •  "
-                                    + user.getRoleName()
-                                    + (
-                                    user.getEmployeeId() == null
-                                            || user.getEmployeeId().isBlank()
-                                            ? ""
-                                            : "  •  "
-                                            + user.getEmployeeId()
-                            )
-                    );
+                    new CheckBox();
 
             option.setUserData(
                     user
+            );
+
+            option.setFocusTraversable(
+                    false
+            );
+
+            option.setStyle(
+                    "-fx-cursor: hand;"
             );
 
             choices.add(
                     option
             );
 
+
+            StackPane avatar =
+                    new StackPane();
+
+            avatar.setMinSize(
+                    40,
+                    40
+            );
+
+            avatar.setPrefSize(
+                    40,
+                    40
+            );
+
+            avatar.setMaxSize(
+                    40,
+                    40
+            );
+
+            avatar.setStyle(
+                    "-fx-background-color: "
+                            + roleSoftColor()
+                            + ";"
+                            + "-fx-background-radius: 20;"
+            );
+
+            Label avatarText =
+                    new Label(
+                            initial(
+                                    user.getFullName()
+                            )
+                    );
+
+            avatarText.setStyle(
+                    "-fx-font-size: 11px;"
+                            + "-fx-font-weight: 800;"
+                            + "-fx-text-fill: "
+                            + rolePrimaryColor()
+                            + ";"
+            );
+
+            avatar.getChildren()
+                    .add(
+                            avatarText
+                    );
+
+
+            Label nameLabel =
+                    new Label(
+                            safe(
+                                    user.getFullName()
+                            )
+                    );
+
+            nameLabel.setStyle(
+                    "-fx-font-size: 12px;"
+                            + "-fx-font-weight: 700;"
+                            + "-fx-text-fill: #111827;"
+            );
+
+            String employeeId =
+                    user.getEmployeeId() == null
+                            || user.getEmployeeId().isBlank()
+                            ? "No employee ID"
+                            : user.getEmployeeId();
+
+            Label metaLabel =
+                    new Label(
+                            safe(
+                                    user.getRoleName()
+                            )
+                                    + "  •  "
+                                    + employeeId
+                    );
+
+            metaLabel.setStyle(
+                    "-fx-font-size: 10px;"
+                            + "-fx-text-fill: #667085;"
+            );
+
+            VBox userInfo =
+                    new VBox(
+                            3,
+                            nameLabel,
+                            metaLabel
+                    );
+
+            HBox.setHgrow(
+                    userInfo,
+                    Priority.ALWAYS
+            );
+
+
+            HBox memberCard =
+                    new HBox(
+                            12,
+                            option,
+                            avatar,
+                            userInfo
+                    );
+
+            memberCard.setAlignment(
+                    Pos.CENTER_LEFT
+            );
+
+            memberCard.setPadding(
+                    new Insets(
+                            10,
+                            12,
+                            10,
+                            12
+                    )
+            );
+
+            String normalStyle =
+                    "-fx-background-color: #FFFFFF;"
+                            + "-fx-border-color: #DCE7E4;"
+                            + "-fx-border-width: 1;"
+                            + "-fx-background-radius: 9;"
+                            + "-fx-border-radius: 9;"
+                            + "-fx-cursor: hand;";
+
+            String selectedStyle =
+                    "-fx-background-color: "
+                            + roleSoftColor()
+                            + ";"
+                            + "-fx-border-color: "
+                            + rolePrimaryColor()
+                            + ";"
+                            + "-fx-border-width: 1;"
+                            + "-fx-background-radius: 9;"
+                            + "-fx-border-radius: 9;"
+                            + "-fx-cursor: hand;";
+
+            memberCard.setStyle(
+                    normalStyle
+            );
+
+            option.selectedProperty()
+                    .addListener(
+                            (
+                                    observable,
+                                    oldValue,
+                                    selected
+                            ) -> {
+
+                                memberCard.setStyle(
+                                        selected
+                                                ? selectedStyle
+                                                : normalStyle
+                                );
+
+                                long selectedCount =
+                                        choices
+                                                .stream()
+                                                .filter(
+                                                        CheckBox::isSelected
+                                                )
+                                                .count();
+
+                                selectedCountLabel.setText(
+                                        selectedCount
+                                                + " selected"
+                                );
+                            }
+                    );
+
+            memberCard.setOnMouseClicked(
+                    event -> {
+
+                        if (event.getTarget() != option) {
+
+                            option.setSelected(
+                                    !option.isSelected()
+                            );
+                        }
+                    }
+            );
+
             userBox.getChildren()
                     .add(
-                            option
+                            memberCard
                     );
         }
 
+
+        // =========================================================
+        // MEMBER SCROLL AREA
+        // =========================================================
 
         ScrollPane usersScroll =
                 new ScrollPane(
@@ -1847,46 +2185,69 @@ public class ChatController {
         );
 
         usersScroll.setPrefHeight(
-                320
+                330
+        );
+
+        usersScroll.setMaxHeight(
+                330
+        );
+
+        usersScroll.setStyle(
+                "-fx-background-color: #F8FBFA;"
+                        + "-fx-background: #F8FBFA;"
+                        + "-fx-border-color: #DCE7E4;"
+                        + "-fx-border-width: 1;"
+                        + "-fx-border-radius: 10;"
+                        + "-fx-background-radius: 10;"
+                        + "-fx-focus-color: transparent;"
+                        + "-fx-faint-focus-color: transparent;"
         );
 
 
+        VBox memberSection =
+                new VBox(
+                        8,
+                        memberHeader,
+                        usersScroll
+                );
+
         VBox content =
                 new VBox(
-                        12,
-                        new Label(
-                                "Team Name"
-                        ),
-                        teamName,
-                        new Label(
-                                "Members"
-                        ),
-                        usersScroll
+                        20,
+                        header,
+                        teamNameSection,
+                        memberSection
                 );
 
         content.setPadding(
                 new Insets(
-                        8
+                        20
                 )
         );
 
         content.setPrefWidth(
-                460
+                520
         );
 
+        content.setStyle(
+                "-fx-background-color: #FFFFFF;"
+        );
 
         dialog.getDialogPane()
                 .setContent(
                         content
                 );
 
-        styleCommonDialog(dialog);
+        styleCommonDialog(
+                dialog
+        );
 
 
         dialog.setResultConverter(
                 button -> {
 
                     if (button != createType) {
+
                         return null;
                     }
 
@@ -1903,7 +2264,8 @@ public class ChatController {
                                     )
                                     .map(
                                             checkBox ->
-                                                    (ChatUser) checkBox.getUserData()
+                                                    (ChatUser) checkBox
+                                                            .getUserData()
                                     )
                                     .map(
                                             ChatUser::getUserId
@@ -1918,7 +2280,6 @@ public class ChatController {
                     );
                 }
         );
-
 
         dialog.showAndWait()
                 .ifPresent(
@@ -2165,89 +2526,477 @@ public class ChatController {
     }
 
 
-    @FXML
-    private void handleViewMembers() {
+   @FXML
+private void handleViewMembers() {
 
-        if (activeConversation == null) {
-            return;
+    if (activeConversation == null) {
+        return;
+    }
+
+
+    Dialog<Void> dialog =
+            new Dialog<>();
+
+
+    dialog.initOwner(
+            owner()
+    );
+
+
+    dialog.setTitle(
+            "Conversation Members"
+    );
+
+
+    dialog.getDialogPane()
+            .getButtonTypes()
+            .add(
+                    ButtonType.CLOSE
+            );
+
+
+    dialog.getDialogPane()
+            .setPrefWidth(
+                    520
+            );
+
+
+    dialog.getDialogPane()
+            .setMinWidth(
+                    520
+            );
+
+
+    // =========================================================
+    // HEADER
+    // =========================================================
+
+    Label titleLabel =
+            new Label(
+                    "Conversation members"
+            );
+
+
+    titleLabel.setStyle(
+            "-fx-font-size: 19px;"
+                    + "-fx-font-weight: 800;"
+                    + "-fx-text-fill: #111827;"
+    );
+
+
+    int memberCount =
+            activeConversation
+                    .getMembers()
+                    .size();
+
+
+    Label subtitleLabel =
+            new Label(
+                    memberCount
+                            + (
+                            memberCount == 1
+                                    ? " member in this conversation"
+                                    : " members in this conversation"
+                    )
+            );
+
+
+    subtitleLabel.setStyle(
+            "-fx-font-size: 11px;"
+                    + "-fx-text-fill: #667085;"
+    );
+
+
+    VBox header =
+            new VBox(
+                    4,
+                    titleLabel,
+                    subtitleLabel
+            );
+
+
+    // =========================================================
+    // MEMBER LIST
+    // =========================================================
+
+    VBox memberBox =
+            new VBox(
+                    9
+            );
+
+
+    memberBox.setPadding(
+            new Insets(
+                    6
+            )
+    );
+
+
+    User currentUser =
+            SessionManager.getCurrentUser();
+
+
+    String currentUserId =
+            currentUser == null
+                    ? null
+                    : currentUser.getUserId();
+
+
+    for (
+            ChatUser user :
+            activeConversation.getMembers()
+    ) {
+
+        // =====================================================
+        // AVATAR
+        // =====================================================
+
+        StackPane avatar =
+                new StackPane();
+
+
+        avatar.setMinSize(
+                44,
+                44
+        );
+
+
+        avatar.setPrefSize(
+                44,
+                44
+        );
+
+
+        avatar.setMaxSize(
+                44,
+                44
+        );
+
+
+        avatar.setStyle(
+                "-fx-background-color: "
+                        + roleSoftColor()
+                        + ";"
+                        + "-fx-background-radius: 22;"
+        );
+
+
+        Label avatarText =
+                new Label(
+                        initial(
+                                user.getFullName()
+                        )
+                );
+
+
+        avatarText.setStyle(
+                "-fx-font-size: 12px;"
+                        + "-fx-font-weight: 800;"
+                        + "-fx-text-fill: "
+                        + rolePrimaryColor()
+                        + ";"
+        );
+
+
+        avatar.getChildren()
+                .add(
+                        avatarText
+                );
+
+
+        // =====================================================
+        // MEMBER INFO
+        // =====================================================
+
+        Label nameLabel =
+                new Label(
+                        safe(
+                                user.getFullName()
+                        )
+                );
+
+
+        nameLabel.setStyle(
+                "-fx-font-size: 12px;"
+                        + "-fx-font-weight: 700;"
+                        + "-fx-text-fill: #111827;"
+        );
+
+
+        String employeeId =
+                user.getEmployeeId() == null
+                        || user.getEmployeeId().isBlank()
+
+                        ? "No employee ID"
+
+                        : user.getEmployeeId();
+
+
+        Label metaLabel =
+                new Label(
+                        safe(
+                                user.getRoleName()
+                        )
+                                + "  •  "
+                                + employeeId
+                );
+
+
+        metaLabel.setStyle(
+                "-fx-font-size: 10px;"
+                        + "-fx-text-fill: #667085;"
+        );
+
+
+        VBox memberInfo =
+                new VBox(
+                        3,
+                        nameLabel,
+                        metaLabel
+                );
+
+
+        HBox.setHgrow(
+                memberInfo,
+                Priority.ALWAYS
+        );
+
+
+        // =====================================================
+        // RIGHT SIDE BADGE
+        // =====================================================
+
+        HBox rightSection =
+                new HBox(
+                        6
+                );
+
+
+        rightSection.setAlignment(
+                Pos.CENTER_RIGHT
+        );
+
+
+        boolean isCurrentUser =
+                currentUserId != null
+                        && user.getUserId() != null
+                        && currentUserId.equals(
+                        user.getUserId()
+                                .toString()
+                );
+
+
+        if (isCurrentUser) {
+
+            Label youBadge =
+                    new Label(
+                            "You"
+                    );
+
+
+            youBadge.setStyle(
+                    "-fx-background-color: "
+                            + roleSoftColor()
+                            + ";"
+                            + "-fx-text-fill: "
+                            + rolePrimaryColor()
+                            + ";"
+                            + "-fx-font-size: 9px;"
+                            + "-fx-font-weight: 700;"
+                            + "-fx-padding: 4 9;"
+                            + "-fx-background-radius: 20;"
+            );
+
+
+            rightSection
+                    .getChildren()
+                    .add(
+                            youBadge
+                    );
         }
 
-        Dialog<Void> dialog =
-                new Dialog<>();
 
-        dialog.initOwner(
-                owner()
+        Label roleBadge =
+                new Label(
+                        safe(
+                                user.getRoleName()
+                        )
+                );
+
+
+        roleBadge.setStyle(
+                "-fx-background-color: #F2F4F7;"
+                        + "-fx-text-fill: #475467;"
+                        + "-fx-font-size: 9px;"
+                        + "-fx-font-weight: 600;"
+                        + "-fx-padding: 4 9;"
+                        + "-fx-background-radius: 20;"
         );
 
-        dialog.setTitle(
-                "Conversation Members"
-        );
 
-        dialog.getDialogPane()
-                .getButtonTypes()
+        rightSection
+                .getChildren()
                 .add(
-                        ButtonType.CLOSE
+                        roleBadge
                 );
 
 
-        VBox content =
-                new VBox(
-                        8
+        // =====================================================
+        // MEMBER CARD
+        // =====================================================
+
+        HBox card =
+                new HBox(
+                        12,
+                        avatar,
+                        memberInfo,
+                        rightSection
                 );
 
-        content.setPadding(
+
+        card.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+
+        card.setPadding(
                 new Insets(
-                        12
+                        11,
+                        13,
+                        11,
+                        13
                 )
         );
 
-        for (ChatUser user :
-                activeConversation.getMembers()) {
 
-            Label item =
-                    new Label(
-                            user.getFullName()
-                                    + "  •  "
-                                    + user.getRoleName()
-                                    + (
-                                    user.getEmployeeId() == null
-                                            || user.getEmployeeId().isBlank()
-                                            ? ""
-                                            : "  •  "
-                                            + user.getEmployeeId()
-                            )
-                    );
-
-            content.getChildren()
-                    .add(
-                            item
-                    );
-        }
-
-        ScrollPane scroll =
-                new ScrollPane(
-                        content
-                );
-
-        scroll.setFitToWidth(
-                true
+        card.setStyle(
+                "-fx-background-color: #FFFFFF;"
+                        + "-fx-border-color: #DCE7E4;"
+                        + "-fx-border-width: 1;"
+                        + "-fx-background-radius: 10;"
+                        + "-fx-border-radius: 10;"
         );
 
-        scroll.setPrefSize(
-                420,
-                360
-        );
 
-        dialog.getDialogPane()
-                .setContent(
-                        scroll
+        memberBox
+                .getChildren()
+                .add(
+                        card
                 );
-
-        styleCommonDialog(dialog);
-
-        dialog.showAndWait();
     }
 
+
+    // =========================================================
+    // EMPTY STATE
+    // =========================================================
+
+    if (
+            activeConversation
+                    .getMembers()
+                    .isEmpty()
+    ) {
+
+        Label emptyLabel =
+                new Label(
+                        "No members were found in this conversation."
+                );
+
+
+        emptyLabel.setStyle(
+                "-fx-font-size: 11px;"
+                        + "-fx-text-fill: #667085;"
+        );
+
+
+        memberBox
+                .getChildren()
+                .add(
+                        emptyLabel
+                );
+    }
+
+
+    // =========================================================
+    // SCROLL
+    // =========================================================
+
+    ScrollPane scroll =
+            new ScrollPane(
+                    memberBox
+            );
+
+
+    scroll.setFitToWidth(
+            true
+    );
+
+
+    scroll.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+    );
+
+
+    scroll.setPrefHeight(
+            360
+    );
+
+
+    scroll.setMaxHeight(
+            360
+    );
+
+
+    scroll.setStyle(
+            "-fx-background-color: #F8FBFA;"
+                    + "-fx-background: #F8FBFA;"
+                    + "-fx-border-color: transparent;"
+                    + "-fx-focus-color: transparent;"
+                    + "-fx-faint-focus-color: transparent;"
+    );
+
+
+    // =========================================================
+    // CONTENT
+    // =========================================================
+
+    VBox content =
+            new VBox(
+                    18,
+                    header,
+                    scroll
+            );
+
+
+    content.setPadding(
+            new Insets(
+                    20
+            )
+    );
+
+
+    content.setPrefWidth(
+            480
+    );
+
+
+    content.setStyle(
+            "-fx-background-color: #FFFFFF;"
+    );
+
+
+    dialog.getDialogPane()
+            .setContent(
+                    content
+            );
+
+
+    styleCommonDialog(
+            dialog
+    );
+
+
+    dialog.showAndWait();
+}
 
     private void updateSharedFiles(
             List<ChatAttachment> attachments

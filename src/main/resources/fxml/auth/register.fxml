@@ -49,85 +49,118 @@
                 <TextField fx:id="emailField" promptText="Enter your email"/>
                 </VBox>
 
-        <VBox spacing="7">
+        <!-- =====================================================
+     PASSWORD
+     ===================================================== -->
 
-        <Label
-                text="Password"
-                styleClass="input-label"/>
+<VBox spacing="7">
 
-        <StackPane>
+    <Label
+            text="Password"
+            styleClass="input-label"/>
 
-                <PasswordField
-                        fx:id="passwordField"
-                        promptText="Enter your password"
-                        maxWidth="Infinity"
-                        style="-fx-padding: 0 42 0 14;"/>
+    <StackPane
+            maxWidth="Infinity"
+            prefHeight="50"
+            minHeight="50">
 
-                <TextField
-                        fx:id="passwordVisibleField"
-                        promptText="Enter your password"
-                        maxWidth="Infinity"
-                        visible="false"
-                        managed="false"
-                        style="-fx-padding: 0 42 0 14;"/>
+        <PasswordField
+                fx:id="passwordField"
+                promptText="Enter your password"
+                maxWidth="Infinity"
+                prefHeight="50"
+                minHeight="50"
+                style="-fx-padding: 0 48 0 14;"/>
 
-                <Button
-                        fx:id="passwordEyeButton"
-                        text="👁"
-                        onAction="#togglePasswordVisibility"
-                        focusTraversable="false"
-                        StackPane.alignment="CENTER_RIGHT"
-                        style="
-                        -fx-background-color: transparent;
-                        -fx-border-color: transparent;
-                        -fx-font-size: 15px;
-                        -fx-cursor: hand;
-                        -fx-padding: 0 12 0 8;
-                        "/>
+        <TextField
+                fx:id="passwordVisibleField"
+                promptText="Enter your password"
+                maxWidth="Infinity"
+                prefHeight="50"
+                minHeight="50"
+                visible="false"
+                managed="false"
+                style="-fx-padding: 0 48 0 14;"/>
 
-        </StackPane>
+        <Button
+                fx:id="passwordEyeButton"
+                text="👁"
+                onAction="#togglePasswordVisibility"
+                focusTraversable="false"
+                mouseTransparent="false"
+                minWidth="42"
+                prefWidth="42"
+                minHeight="42"
+                prefHeight="42"
+                StackPane.alignment="CENTER_RIGHT"
+                style="
+                    -fx-background-color: transparent;
+                    -fx-border-color: transparent;
+                    -fx-font-size: 15px;
+                    -fx-cursor: hand;
+                    -fx-padding: 0 12 0 8;
+                "/>
 
-        </VBox>
+    </StackPane>
 
-        <VBox spacing="7">
+</VBox>
 
-        <Label
-                text="Confirm Password"
-                styleClass="input-label"/>
 
-        <StackPane>
+<!-- =====================================================
+     CONFIRM PASSWORD
+     ===================================================== -->
 
-                <PasswordField
-                        fx:id="confirmPasswordField"
-                        promptText="Enter your password again"
-                        maxWidth="Infinity"
-                        style="-fx-padding: 0 42 0 14;"/>
+<VBox spacing="7">
 
-                <TextField
-                        fx:id="confirmPasswordVisibleField"
-                        promptText="Enter your password again"
-                        maxWidth="Infinity"
-                        visible="false"
-                        managed="false"
-                        style="-fx-padding: 0 42 0 14;"/>
+    <Label
+            text="Confirm Password"
+            styleClass="input-label"/>
 
-                <Button
-                        fx:id="confirmPasswordEyeButton"
-                        text="👁"
-                        onAction="#toggleConfirmPasswordVisibility"
-                        focusTraversable="false"
-                        StackPane.alignment="CENTER_RIGHT"
-                        style="
-                        -fx-background-color: transparent;
-                        -fx-border-color: transparent;
-                        -fx-font-size: 15px;
-                        -fx-cursor: hand;
-                        -fx-padding: 0 12 0 8;
-                        "/>
+    <StackPane
+            maxWidth="Infinity"
+            prefHeight="50"
+            minHeight="50">
 
-        </StackPane>
+        <PasswordField
+                fx:id="confirmPasswordField"
+                promptText="Enter your password again"
+                maxWidth="Infinity"
+                prefHeight="50"
+                minHeight="50"
+                style="-fx-padding: 0 48 0 14;"/>
 
-        </VBox>
+        <TextField
+                fx:id="confirmPasswordVisibleField"
+                promptText="Enter your password again"
+                maxWidth="Infinity"
+                prefHeight="50"
+                minHeight="50"
+                visible="false"
+                managed="false"
+                style="-fx-padding: 0 48 0 14;"/>
+
+        <Button
+                fx:id="confirmPasswordEyeButton"
+                text="👁"
+                onAction="#toggleConfirmPasswordVisibility"
+                focusTraversable="false"
+                mouseTransparent="false"
+                minWidth="42"
+                prefWidth="42"
+                minHeight="42"
+                prefHeight="42"
+                StackPane.alignment="CENTER_RIGHT"
+                style="
+                    -fx-background-color: transparent;
+                    -fx-border-color: transparent;
+                    -fx-font-size: 15px;
+                    -fx-cursor: hand;
+                    -fx-padding: 0 12 0 8;
+                "/>
+
+    </StackPane>
+
+</VBox>
 
         <Label
                 fx:id="messageLabel"
