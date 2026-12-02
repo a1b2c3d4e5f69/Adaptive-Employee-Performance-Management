@@ -805,8 +805,14 @@ public class EmployeeAttendanceController {
     }
 
     @FXML
-    private void handleReports() {
-        System.out.println("Employee Reports not implemented yet.");
+    private void handleReports(
+            ActionEvent event
+    ) {
+
+        navigate(
+                event,
+                "/fxml/employee/employeeReport.fxml"
+        );
     }
 
     @FXML

@@ -6,7 +6,10 @@ import com.aepm.logic.report.ReportExportService;
 import com.aepm.model.KpiResult;
 import com.aepm.model.User;
 
+import com.aepm.ui.common.chat.ChatController;
 import com.aepm.ui.navigation.NavigationManager;
+
+import com.aepm.util.PerformanceTimer;
 import com.aepm.util.SessionManager;
 
 import javafx.beans.property.SimpleDoubleProperty;
@@ -17,7 +20,6 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 
 import javafx.concurrent.Task;
-import com.aepm.util.PerformanceTimer;
 
 import javafx.event.ActionEvent;
 
@@ -39,6 +41,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
 import javafx.stage.FileChooser;
@@ -73,6 +76,14 @@ public class EmployeeReportController {
 
     @FXML
     private Label topRoleLabel;
+
+
+    // =========================================================
+    // SIDEBAR
+    // =========================================================
+
+    @FXML
+    private Button chatNavButton;
 
 
     // =========================================================
@@ -168,6 +179,13 @@ public class EmployeeReportController {
 
     private final KpiCalculationService kpiService =
             new KpiCalculationService();
+
+
+    // =========================================================
+    // CHAT
+    // =========================================================
+
+    private ChatController chatController;
 
 
     // =========================================================
@@ -300,12 +318,10 @@ public class EmployeeReportController {
                 data ->
                         new SimpleStringProperty(
                                 formatPeriod(
-                                        data
-                                                .getValue()
+                                        data.getValue()
                                                 .getEvaluationStartDate(),
 
-                                        data
-                                                .getValue()
+                                        data.getValue()
                                                 .getEvaluationEndDate()
                                 )
                         )
@@ -315,8 +331,7 @@ public class EmployeeReportController {
         productivityColumn.setCellValueFactory(
                 data ->
                         new SimpleDoubleProperty(
-                                data
-                                        .getValue()
+                                data.getValue()
                                         .getProductivityScore()
                         )
         );
@@ -325,8 +340,7 @@ public class EmployeeReportController {
         timelinessColumn.setCellValueFactory(
                 data ->
                         new SimpleDoubleProperty(
-                                data
-                                        .getValue()
+                                data.getValue()
                                         .getTimelinessScore()
                         )
         );
@@ -335,8 +349,7 @@ public class EmployeeReportController {
         completionColumn.setCellValueFactory(
                 data ->
                         new SimpleDoubleProperty(
-                                data
-                                        .getValue()
+                                data.getValue()
                                         .getCompletionRate()
                         )
         );
@@ -345,8 +358,7 @@ public class EmployeeReportController {
         attendanceColumn.setCellValueFactory(
                 data ->
                         new SimpleDoubleProperty(
-                                data
-                                        .getValue()
+                                data.getValue()
                                         .getAttendanceScore()
                         )
         );
@@ -355,8 +367,7 @@ public class EmployeeReportController {
         overallColumn.setCellValueFactory(
                 data ->
                         new SimpleDoubleProperty(
-                                data
-                                        .getValue()
+                                data.getValue()
                                         .getOverallKpiScore()
                         )
         );
@@ -366,8 +377,7 @@ public class EmployeeReportController {
                 data ->
                         new SimpleStringProperty(
                                 safe(
-                                        data
-                                                .getValue()
+                                        data.getValue()
                                                 .getPerformanceStatus()
                                 )
                         )
@@ -551,72 +561,73 @@ public class EmployeeReportController {
 
     private void applyFilter() {
 
-    long performanceStart =
-            PerformanceTimer.start();
+        long performanceStart =
+                PerformanceTimer.start();
 
 
-    String selectedPeriod =
-            periodFilterComboBox.getValue();
+        String selectedPeriod =
+                periodFilterComboBox.getValue();
 
 
-    filteredResults.setPredicate(
-            result -> {
+        filteredResults.setPredicate(
+                result -> {
 
-                if (result == null) {
-                    return false;
+                    if (result == null) {
+
+                        return false;
+                    }
+
+
+                    if (
+                            selectedPeriod == null
+                                    || "All Evaluation Periods"
+                                    .equals(
+                                            selectedPeriod
+                                    )
+                    ) {
+
+                        return true;
+                    }
+
+
+                    String resultPeriod =
+                            formatPeriod(
+                                    result.getEvaluationStartDate(),
+                                    result.getEvaluationEndDate()
+                            );
+
+
+                    return selectedPeriod
+                            .equals(
+                                    resultPeriod
+                            );
                 }
-
-
-                if (
-                        selectedPeriod == null
-                                || "All Evaluation Periods"
-                                .equals(
-                                        selectedPeriod
-                                )
-                ) {
-
-                    return true;
-                }
-
-
-                String resultPeriod =
-                        formatPeriod(
-                                result.getEvaluationStartDate(),
-                                result.getEvaluationEndDate()
-                        );
-
-
-                return selectedPeriod
-                        .equals(
-                                resultPeriod
-                        );
-            }
-    );
-
-
-    updateSummary();
-
-
-    PerformanceTimer.stopMillis(
-            "Apply Report Filters",
-            performanceStart
-    );
-
-
-    if (
-            filteredResults.isEmpty()
-                    && !allResults.isEmpty()
-    ) {
-
-        showMessage(
-                "No KPI results match the selected evaluation period."
         );
 
-    } else {
 
-        hideMessage();
+        updateSummary();
+
+
+        if (
+                filteredResults.isEmpty()
+                        && !allResults.isEmpty()
+        ) {
+
+            showMessage(
+                    "No KPI results match the selected evaluation period."
+            );
+
+        } else {
+
+            hideMessage();
+        }
+
+
+        PerformanceTimer.stopMillis(
+                "Apply Report Filters",
+                performanceStart
+        );
     }
-}
 
 
     @FXML
@@ -626,6 +637,7 @@ public class EmployeeReportController {
                 .getSelectionModel()
                 .selectFirst();
 
+
         applyFilter();
     }
 
@@ -634,169 +646,171 @@ public class EmployeeReportController {
     // LOAD DATA
     // =========================================================
 
-   private void loadReportData() {
+    private void loadReportData() {
 
-    if (
-            currentEmployee == null
-                    || currentEmployee.getUserId() == null
-                    || currentEmployee.getUserId().isBlank()
-    ) {
+        if (
+                currentEmployee == null
+                        || currentEmployee.getUserId() == null
+                        || currentEmployee.getUserId().isBlank()
+        ) {
 
-        showMessage(
-                "Unable to identify the current employee."
-        );
-
-        return;
-    }
-
-
-    if (
-            currentEmployee.getRoleId() != 3
-    ) {
-
-        showMessage(
-                "An employee account is required to view this report."
-        );
-
-        return;
-    }
-
-
-    long performanceStart =
-            PerformanceTimer.start();
-
-
-    reportLoading =
-            true;
-
-
-    Task<List<KpiResult>> task =
-            new Task<>() {
-
-                @Override
-                protected List<KpiResult> call()
-                        throws Exception {
-
-                    return kpiService
-                            .getEmployeeResults(
-                                    currentEmployee
-                                            .getUserId()
-                            );
-                }
-            };
-
-
-    task.setOnSucceeded(
-            event -> {
-
-                PerformanceTimer.stopMillis(
-                        "Load Performance Reports",
-                        performanceStart
-                );
-
-
-                reportLoading =
-                        false;
-
-
-                List<KpiResult> results =
-                        task.getValue();
-
-
-                allResults.clear();
-
-
-                if (results != null) {
-
-                    allResults.addAll(
-                            results
-                    );
-                }
-
-
-                allResults.sort(
-                        Comparator.comparing(
-                                KpiResult::getCalculatedAt,
-                                Comparator.nullsLast(
-                                        Comparator.reverseOrder()
-                                )
-                        )
-                );
-
-
-                populatePeriodFilter();
-
-                applyFilter();
-
-                updateTrendChart();
-
-
-                if (allResults.isEmpty()) {
-
-                    showMessage(
-                            "No KPI report data is available yet."
-                    );
-
-                } else {
-
-                    hideMessage();
-                }
-            }
-    );
-
-
-    task.setOnFailed(
-            event -> {
-
-                PerformanceTimer.stopMillis(
-                        "Load Performance Reports - Failed",
-                        performanceStart
-                );
-
-
-                reportLoading =
-                        false;
-
-
-                Throwable error =
-                        task.getException();
-
-
-                if (error != null) {
-                    error.printStackTrace();
-                }
-
-
-                allResults.clear();
-
-                updateSummary();
-
-                updateTrendChart();
-
-
-                showMessage(
-                        error == null
-                                ? "Unable to load your performance reports."
-                                : error.getMessage()
-                );
-            }
-    );
-
-
-    Thread thread =
-            new Thread(
-                    task,
-                    "employee-report-loader"
+            showMessage(
+                    "Unable to identify the current employee."
             );
 
-
-    thread.setDaemon(
-            true
-    );
+            return;
+        }
 
 
-    thread.start();
-}
+        if (
+                currentEmployee.getRoleId() != 3
+        ) {
+
+            showMessage(
+                    "An employee account is required to view this report."
+            );
+
+            return;
+        }
+
+
+        long performanceStart =
+                PerformanceTimer.start();
+
+
+        reportLoading =
+                true;
+
+
+        Task<List<KpiResult>> task =
+                new Task<>() {
+
+                    @Override
+                    protected List<KpiResult> call()
+                            throws Exception {
+
+                        return kpiService
+                                .getEmployeeResults(
+                                        currentEmployee
+                                                .getUserId()
+                                );
+                    }
+                };
+
+
+        task.setOnSucceeded(
+                event -> {
+
+                    reportLoading =
+                            false;
+
+
+                    List<KpiResult> results =
+                            task.getValue();
+
+
+                    allResults.clear();
+
+
+                    if (results != null) {
+
+                        allResults.addAll(
+                                results
+                        );
+                    }
+
+
+                    allResults.sort(
+                            Comparator.comparing(
+                                    KpiResult::getCalculatedAt,
+                                    Comparator.nullsLast(
+                                            Comparator.reverseOrder()
+                                    )
+                            )
+                    );
+
+
+                    populatePeriodFilter();
+
+                    applyFilter();
+
+                    updateTrendChart();
+
+
+                    PerformanceTimer.stopMillis(
+                            "Load Performance Reports",
+                            performanceStart
+                    );
+
+
+                    if (allResults.isEmpty()) {
+
+                        showMessage(
+                                "No KPI report data is available yet."
+                        );
+
+                    } else {
+
+                        hideMessage();
+                    }
+                }
+        );
+
+
+        task.setOnFailed(
+                event -> {
+
+                    reportLoading =
+                            false;
+
+
+                    PerformanceTimer.stopMillis(
+                            "Load Performance Reports - Failed",
+                            performanceStart
+                    );
+
+
+                    Throwable error =
+                            task.getException();
+
+
+                    if (error != null) {
+
+                        error.printStackTrace();
+                    }
+
+
+                    allResults.clear();
+
+                    updateSummary();
+
+                    updateTrendChart();
+
+
+                    showMessage(
+                            error == null
+                                    ? "Unable to load your performance reports."
+                                    : error.getMessage()
+                    );
+                }
+        );
+
+
+        Thread thread =
+                new Thread(
+                        task,
+                        "employee-report-loader"
+                );
+
+
+        thread.setDaemon(
+                true
+        );
+
+
+        thread.start();
+    }
+
 
     // =========================================================
     // SUMMARY
@@ -901,6 +915,7 @@ public class EmployeeReportController {
     private void updateTrendChart() {
 
         if (kpiTrendChart == null) {
+
             return;
         }
 
@@ -962,6 +977,10 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // REPORT TABLE / TREND VIEW
+    // =========================================================
+
     @FXML
     private void handleShowReportTable() {
 
@@ -996,6 +1015,7 @@ public class EmployeeReportController {
                         "employee-button-primary"
                 );
 
+
         reportTableButton
                 .getStyleClass()
                 .add(
@@ -1009,6 +1029,7 @@ public class EmployeeReportController {
                         "employee-button",
                         "employee-button-primary"
                 );
+
 
         trendButton
                 .getStyleClass()
@@ -1049,6 +1070,7 @@ public class EmployeeReportController {
                         "employee-button-primary"
                 );
 
+
         reportTableButton
                 .getStyleClass()
                 .add(
@@ -1062,6 +1084,7 @@ public class EmployeeReportController {
                         "employee-button",
                         "employee-button-primary"
                 );
+
 
         trendButton
                 .getStyleClass()
@@ -1130,7 +1153,7 @@ public class EmployeeReportController {
                     );
 
 
-            Parent root =
+            Parent detailRoot =
                     loader.load();
 
 
@@ -1151,7 +1174,7 @@ public class EmployeeReportController {
 
             Scene scene =
                     new Scene(
-                            root
+                            detailRoot
                     );
 
 
@@ -1205,6 +1228,7 @@ public class EmployeeReportController {
 
             error.printStackTrace();
 
+
             showMessage(
                     "Unable to open the performance summary."
             );
@@ -1213,7 +1237,7 @@ public class EmployeeReportController {
 
 
     // =========================================================
-    // EXPORT
+    // EXPORT PDF
     // =========================================================
 
     @FXML
@@ -1252,6 +1276,7 @@ public class EmployeeReportController {
 
 
         if (destination == null) {
+
             return;
         }
 
@@ -1262,6 +1287,10 @@ public class EmployeeReportController {
         );
     }
 
+
+    // =========================================================
+    // EXPORT EXCEL
+    // =========================================================
 
     @FXML
     private void handleExportExcel() {
@@ -1299,6 +1328,7 @@ public class EmployeeReportController {
 
 
         if (destination == null) {
+
             return;
         }
 
@@ -1310,246 +1340,219 @@ public class EmployeeReportController {
     }
 
 
-   private void exportReport(
-        File destination,
-        boolean pdf
-) {
+    // =========================================================
+    // EXPORT REPORT
+    // =========================================================
 
-    if (reportLoading) {
-
-        showMessage(
-                "Please wait until the report has finished loading."
-        );
-
-        return;
-    }
-
-
-    if (
-            currentEmployee == null
-                    || currentEmployee.getRoleId() != 3
+    private void exportReport(
+            File destination,
+            boolean pdf
     ) {
 
-        showMessage(
-                "An employee account is required."
-        );
+        if (reportLoading) {
 
-        return;
-    }
-
-
-    applyFilter();
-
-
-    List<KpiResult> results =
-            new ArrayList<>(
-                    filteredResults
+            showMessage(
+                    "Please wait until the report has finished loading."
             );
 
-
-    if (results.isEmpty()) {
-
-        showMessage(
-                "No report records are available to export."
-        );
-
-        return;
-    }
+            return;
+        }
 
 
-    List<com.google.gson.JsonObject> rows =
-            results
-                    .stream()
-                    .map(
-                            result ->
-                                    ReportExportService
-                                            .record(
-                                                    currentEmployee,
-                                                    result
-                                            )
-                    )
-                    .toList();
+        if (
+                currentEmployee == null
+                        || currentEmployee.getRoleId() != 3
+        ) {
 
-
-    List<String> metadata =
-            List.of(
-                    "Employee performance report",
-
-                    "Employee: "
-                            + safe(
-                                    currentEmployee.getEmployeeId()
-                            )
-                            + " - "
-                            + safe(
-                                    currentEmployee.getFullName()
-                            ),
-
-                    "Department: "
-                            + safe(
-                                    currentEmployee.getDepartment()
-                            ),
-
-                    "Evaluation period filter: "
-                            + String.valueOf(
-                                    periodFilterComboBox.getValue()
-                            ),
-
-                    "Generated: "
-                            + OffsetDateTime.now(),
-
-                    "Scope: authenticated employee's own performance records."
+            showMessage(
+                    "An employee account is required."
             );
 
-
-    // =====================================================
-    // START PERFORMANCE TIMER
-    // =====================================================
-
-    long performanceStart =
-            PerformanceTimer.start();
+            return;
+        }
 
 
-    System.out.println(
-            pdf
-                    ? "[PERFORMANCE] Starting PDF export..."
-                    : "[PERFORMANCE] Starting Excel export..."
-    );
+        applyFilter();
 
 
-    Task<Void> task =
-            new Task<>() {
-
-                @Override
-                protected Void call()
-                        throws Exception {
-
-                    ReportExportService.write(
-                            destination.toPath(),
-                            rows,
-                            metadata,
-                            pdf
-                    );
+        List<KpiResult> results =
+                new ArrayList<>(
+                        filteredResults
+                );
 
 
-                    return null;
-                }
-            };
+        if (results.isEmpty()) {
+
+            showMessage(
+                    "No report records are available to export."
+            );
+
+            return;
+        }
 
 
-    // =====================================================
-    // SUCCESS
-    // =====================================================
+        List<com.google.gson.JsonObject> rows =
+                results
+                        .stream()
+                        .map(
+                                result ->
+                                        ReportExportService.record(
+                                                currentEmployee,
+                                                result
+                                        )
+                        )
+                        .toList();
 
-    task.setOnSucceeded(
-            event -> {
 
-                double elapsedMs =
-                        PerformanceTimer.stopMillis(
+        List<String> metadata =
+                List.of(
+                        "Employee performance report",
+
+                        "Employee: "
+                                + safe(
+                                        currentEmployee.getEmployeeId()
+                                )
+                                + " - "
+                                + safe(
+                                        currentEmployee.getFullName()
+                                ),
+
+                        "Department: "
+                                + safe(
+                                        currentEmployee.getDepartment()
+                                ),
+
+                        "Evaluation period filter: "
+                                + String.valueOf(
+                                        periodFilterComboBox.getValue()
+                                ),
+
+                        "Generated: "
+                                + OffsetDateTime.now(),
+
+                        "Scope: authenticated employee's own performance records."
+                );
+
+
+        long performanceStart =
+                PerformanceTimer.start();
+
+
+        System.out.println(
+                pdf
+                        ? "[PERFORMANCE] Starting PDF export..."
+                        : "[PERFORMANCE] Starting Excel export..."
+        );
+
+
+        Task<Void> task =
+                new Task<>() {
+
+                    @Override
+                    protected Void call()
+                            throws Exception {
+
+                        ReportExportService.write(
+                                destination.toPath(),
+                                rows,
+                                metadata,
                                 pdf
-                                        ? "Export PDF"
-                                        : "Export Excel",
-                                performanceStart
                         );
 
 
-                showMessage(
-                        pdf
-                                ? "PDF report exported successfully."
-                                : "Excel report exported successfully."
-                );
+                        return null;
+                    }
+                };
 
 
-                System.out.println(
-                        "[REPORT EXPORT] "
-                                + (
-                                pdf
-                                        ? "PDF"
-                                        : "Excel"
-                        )
-                                + " exported successfully."
-                );
+        task.setOnSucceeded(
+                event -> {
+
+                    double elapsed =
+                            PerformanceTimer.stopMillis(
+                                    pdf
+                                            ? "Export PDF"
+                                            : "Export Excel",
+                                    performanceStart
+                            );
 
 
-                System.out.println(
-                        "[REPORT EXPORT] File: "
-                                + destination.getAbsolutePath()
-                );
-
-
-                System.out.printf(
-                        "[REPORT EXPORT] Time: %.2f ms%n",
-                        elapsedMs
-                );
-            }
-    );
-
-
-    // =====================================================
-    // FAILED
-    // =====================================================
-
-    task.setOnFailed(
-            event -> {
-
-                PerformanceTimer.stopMillis(
-                        pdf
-                                ? "Export PDF - Failed"
-                                : "Export Excel - Failed",
-                        performanceStart
-                );
-
-
-                Throwable error =
-                        task.getException();
-
-
-                if (error != null) {
-
-                    System.err.println(
-                            "========================================"
-                    );
-
-                    System.err.println(
+                    showMessage(
                             pdf
-                                    ? "[PDF EXPORT ERROR]"
-                                    : "[EXCEL EXPORT ERROR]"
+                                    ? "PDF report exported successfully."
+                                    : "Excel report exported successfully."
                     );
 
 
-                    error.printStackTrace();
+                    System.out.println(
+                            pdf
+                                    ? "[REPORT EXPORT] PDF exported successfully."
+                                    : "[REPORT EXPORT] Excel exported successfully."
+                    );
 
 
-                    System.err.println(
-                            "========================================"
+                    System.out.println(
+                            "[REPORT EXPORT] File: "
+                                    + destination.getAbsolutePath()
+                    );
+
+
+                    System.out.printf(
+                            Locale.ENGLISH,
+                            "[REPORT EXPORT] Time: %.2f ms%n",
+                            elapsed
                     );
                 }
+        );
 
 
-                showMessage(
-                        error == null
-                                ? "Unable to export the report."
-                                : error.getMessage()
+        task.setOnFailed(
+                event -> {
+
+                    PerformanceTimer.stopMillis(
+                            pdf
+                                    ? "Export PDF - Failed"
+                                    : "Export Excel - Failed",
+                            performanceStart
+                    );
+
+
+                    Throwable error =
+                            task.getException();
+
+
+                    if (error != null) {
+
+                        error.printStackTrace();
+                    }
+
+
+                    showMessage(
+                            error == null
+                                    ? "Unable to export the report."
+                                    : error.getMessage()
+                    );
+                }
+        );
+
+
+        Thread thread =
+                new Thread(
+                        task,
+                        pdf
+                                ? "employee-report-pdf-exporter"
+                                : "employee-report-excel-exporter"
                 );
-            }
-    );
 
 
-    Thread thread =
-            new Thread(
-                    task,
-                    pdf
-                            ? "employee-report-pdf-exporter"
-                            : "employee-report-excel-exporter"
-            );
+        thread.setDaemon(
+                true
+        );
 
 
-    thread.setDaemon(
-            true
-    );
+        thread.start();
+    }
 
-
-    thread.start();
-}
 
     // =========================================================
     // REFRESH
@@ -1563,7 +1566,7 @@ public class EmployeeReportController {
 
 
     // =========================================================
-    // NAVIGATION
+    // NAVIGATION - HOME
     // =========================================================
 
     @FXML
@@ -1578,6 +1581,10 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // NAVIGATION - TASKS
+    // =========================================================
+
     @FXML
     private void handleTasks(
             ActionEvent event
@@ -1589,6 +1596,10 @@ public class EmployeeReportController {
         );
     }
 
+
+    // =========================================================
+    // NAVIGATION - ATTENDANCE
+    // =========================================================
 
     @FXML
     private void handleAttendance(
@@ -1602,6 +1613,10 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // NAVIGATION - PERFORMANCE
+    // =========================================================
+
     @FXML
     private void handlePerformance(
             ActionEvent event
@@ -1614,12 +1629,32 @@ public class EmployeeReportController {
     }
 
 
-    @FXML
-    private void handleReports() {
+    // =========================================================
+    // NAVIGATION - REPORTS
+    // =========================================================
 
-        // Current page.
+    @FXML
+    private void handleReports(
+            ActionEvent event
+    ) {
+
+        /*
+         * Do not leave this empty.
+         *
+         * When Chat Center replaces the center of this page,
+         * clicking Reports must reload the Report page.
+         */
+
+        navigate(
+                event,
+                "/fxml/employee/employeeReport.fxml"
+        );
     }
 
+
+    // =========================================================
+    // NAVIGATION - ANONYMOUS REPORT
+    // =========================================================
 
     @FXML
     private void handleAnonymousReport(
@@ -1633,6 +1668,10 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // NAVIGATION - PROFILE
+    // =========================================================
+
     @FXML
     private void handleProfile(
             ActionEvent event
@@ -1645,12 +1684,238 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // CHAT CENTER
+    // =========================================================
+
+    @FXML
+    private void handleChat(
+            ActionEvent event
+    ) {
+
+        try {
+
+            if (chatController != null) {
+
+                chatController.stop();
+
+                chatController =
+                        null;
+            }
+
+
+            FXMLLoader loader =
+                    new FXMLLoader(
+                            getClass()
+                                    .getResource(
+                                            "/fxml/common/chat.fxml"
+                                    )
+                    );
+
+
+            Parent chatRoot =
+                    loader.load();
+
+
+            chatController =
+                    loader.getController();
+
+
+            BorderPane pageRoot =
+                    getPageRoot(
+                            event
+                    );
+
+
+            if (pageRoot == null) {
+
+                throw new IllegalStateException(
+                        "Unable to locate Employee Report page root."
+                );
+            }
+
+
+            setChatNavigationActive(
+                    pageRoot
+            );
+
+
+            pageRoot.setCenter(
+                    chatRoot
+            );
+
+
+        } catch (Exception error) {
+
+            System.err.println(
+                    "Failed to open Chat Center from Employee Reports."
+            );
+
+
+            error.printStackTrace();
+
+
+            showMessage(
+                    "Unable to open Chat Center."
+            );
+        }
+    }
+
+
+    // =========================================================
+    // CHAT SIDEBAR ACTIVE STATE
+    // =========================================================
+
+    private void setChatNavigationActive(
+            BorderPane pageRoot
+    ) {
+
+        if (
+                pageRoot != null
+                        && pageRoot.getLeft() != null
+        ) {
+
+            resetActiveNavigation(
+                    pageRoot.getLeft()
+            );
+        }
+
+
+        if (chatNavButton != null) {
+
+            chatNavButton
+                    .getStyleClass()
+                    .removeAll(
+                            "employee-nav-button",
+                            "employee-nav-button-active",
+                            "manager-nav-button",
+                            "manager-nav-button-active"
+                    );
+
+
+            chatNavButton
+                    .getStyleClass()
+                    .add(
+                            "employee-nav-button-active"
+                    );
+        }
+    }
+
+
+    private void resetActiveNavigation(
+            Node node
+    ) {
+
+        if (node == null) {
+
+            return;
+        }
+
+
+        if (node instanceof Button button) {
+
+            if (
+                    button
+                            .getStyleClass()
+                            .contains(
+                                    "employee-nav-button-active"
+                            )
+            ) {
+
+                button
+                        .getStyleClass()
+                        .remove(
+                                "employee-nav-button-active"
+                        );
+
+
+                if (
+                        !button
+                                .getStyleClass()
+                                .contains(
+                                        "employee-nav-button"
+                                )
+                ) {
+
+                    button
+                            .getStyleClass()
+                            .add(
+                                    "employee-nav-button"
+                            );
+                }
+            }
+        }
+
+
+        if (node instanceof Parent parent) {
+
+            for (
+                    Node child :
+                    parent.getChildrenUnmodifiable()
+            ) {
+
+                resetActiveNavigation(
+                        child
+                );
+            }
+        }
+    }
+
+
+    // =========================================================
+    // GET PAGE ROOT
+    // =========================================================
+
+    private BorderPane getPageRoot(
+            ActionEvent event
+    ) {
+
+        if (
+                event == null
+                        || !(event.getSource() instanceof Node source)
+                        || source.getScene() == null
+        ) {
+
+            return null;
+        }
+
+
+        Parent sceneRoot =
+                source
+                        .getScene()
+                        .getRoot();
+
+
+        if (sceneRoot instanceof BorderPane borderPane) {
+
+            return borderPane;
+        }
+
+
+        return null;
+    }
+
+
+    // =========================================================
+    // LOGOUT
+    // =========================================================
+
     @FXML
     private void handleLogout(
             ActionEvent event
     ) {
 
+        if (chatController != null) {
+
+            chatController.stop();
+
+            chatController =
+                    null;
+        }
+
+
         SessionManager.clearSession();
+
 
         navigate(
                 event,
@@ -1659,12 +1924,30 @@ public class EmployeeReportController {
     }
 
 
+    // =========================================================
+    // COMMON NAVIGATION
+    // =========================================================
+
     private void navigate(
             ActionEvent event,
             String path
     ) {
 
         try {
+
+            /*
+             * Stop Chat Center auto refresh before
+             * changing to another page.
+             */
+
+            if (chatController != null) {
+
+                chatController.stop();
+
+                chatController =
+                        null;
+            }
+
 
             Stage stage =
                     (Stage) ((Node) event.getSource())
@@ -1677,9 +1960,17 @@ public class EmployeeReportController {
                     path
             );
 
+
         } catch (Exception error) {
 
+            System.err.println(
+                    "[Employee Report Navigation] Failed: "
+                            + path
+            );
+
+
             error.printStackTrace();
+
 
             showMessage(
                     "Unable to open the selected page."
@@ -1722,6 +2013,7 @@ public class EmployeeReportController {
     ) {
 
         if (start == null) {
+
             return "-";
         }
 
@@ -1772,9 +2064,11 @@ public class EmployeeReportController {
                 message
         );
 
+
         messageLabel.setVisible(
                 true
         );
+
 
         messageLabel.setManaged(
                 true
@@ -1788,9 +2082,11 @@ public class EmployeeReportController {
                 ""
         );
 
+
         messageLabel.setVisible(
                 false
         );
+
 
         messageLabel.setManaged(
                 false

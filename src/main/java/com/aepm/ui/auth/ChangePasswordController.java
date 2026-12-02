@@ -1,8 +1,10 @@
 package com.aepm.ui.auth;
 
 import com.aepm.logic.auth.AuthService;
+import com.aepm.model.User;
 import com.aepm.ui.components.UIHelper;
 import com.aepm.ui.navigation.NavigationManager;
+import com.aepm.util.SessionManager;
 
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -580,8 +582,8 @@ public class ChangePasswordController {
     // BACK
     // =========================================================
 
-    @FXML
-    private void handleBack() {
+        @FXML
+        private void handleBack() {
 
         Stage stage =
                 (Stage) changePasswordButton
@@ -589,11 +591,83 @@ public class ChangePasswordController {
                         .getWindow();
 
 
+        User user =
+                SessionManager.getCurrentUser();
+
+
+        // =========================================================
+        // SESSION MISSING
+        // =========================================================
+
+        if (user == null) {
+
+                NavigationManager.navigate(
+                        stage,
+                        "/fxml/auth/login.fxml"
+                );
+
+                return;
+        }
+
+
+        long roleId =
+                user.getRoleId();
+
+
+        // =========================================================
+        // ADMINISTRATOR
+        // =========================================================
+
+        if (roleId == 1) {
+
+                NavigationManager.navigate(
+                        stage,
+                        "/fxml/admin/adminProfile.fxml"
+                );
+
+                return;
+        }
+
+
+        // =========================================================
+        // MANAGER
+        // =========================================================
+
+        if (roleId == 2) {
+
+                NavigationManager.navigate(
+                        stage,
+                        "/fxml/manager/managerProfile.fxml"
+                );
+
+                return;
+        }
+
+
+        // =========================================================
+        // EMPLOYEE
+        // =========================================================
+
+        if (roleId == 3) {
+
+                NavigationManager.navigate(
+                        stage,
+                        "/fxml/employee/employeeProfile.fxml"
+                );
+
+                return;
+        }
+
+
+        // =========================================================
+        // UNKNOWN ROLE
+        // =========================================================
+
         NavigationManager.navigate(
                 stage,
-                "/fxml/employee/employeeProfile.fxml"
+                "/fxml/auth/login.fxml"
         );
-    }
+        }
 
 
     // =========================================================

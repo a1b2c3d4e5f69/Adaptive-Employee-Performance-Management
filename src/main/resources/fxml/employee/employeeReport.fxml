@@ -22,6 +22,7 @@
 
 
 <BorderPane
+        fx:id="pageRoot"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="com.aepm.ui.employee.EmployeeReportController"
         stylesheets="@../../css/app.css"
@@ -158,6 +159,14 @@
                             alignment="CENTER_LEFT"
                             onAction="#handleReports"
                             styleClass="employee-nav-button-active"/>
+
+                        <Button
+                            fx:id="chatNavButton"
+                            text="✉   Chat Center"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleChat"
+                            styleClass="employee-nav-button"/>
 
 
                     <Label

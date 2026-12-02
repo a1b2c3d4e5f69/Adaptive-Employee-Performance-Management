@@ -57,9 +57,16 @@
                     maxWidth="Infinity" onAction="#handleTasks"
                     styleClass="modern-nav-button"/>
 
-            <Button text="▥   Performance" alignment="CENTER_LEFT"
+            <Button text="▥   My Performance" alignment="CENTER_LEFT"
                     maxWidth="Infinity" onAction="#handleKpi"
                     styleClass="modern-nav-button"/>
+
+            <Button
+                            text="≡   Reports"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleReports"
+                            styleClass="employee-nav-button"/>
             
             <Button
                             fx:id="chatNavButton"

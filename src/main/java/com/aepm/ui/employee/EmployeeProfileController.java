@@ -945,6 +945,18 @@ public class EmployeeProfileController {
         );
     }
 
+        @FXML
+        private void handleReports(
+                ActionEvent event
+        ) {
+
+        navigate(
+                event,
+                "/fxml/employee/employeeReport.fxml"
+        );
+        }
+
+
 
     @FXML
     private void handleAnonymousReport(

@@ -4342,3 +4342,10 @@
 
     -fx-border-color: #244FB3;
 }
+
+.employee-tracking-value {
+    -fx-font-family: "Plus Jakarta Sans";
+    -fx-font-size: 12px;
+    -fx-font-weight: 500;
+    -fx-text-fill: #111111;
+}

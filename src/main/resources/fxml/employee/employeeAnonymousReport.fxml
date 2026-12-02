@@ -104,6 +104,13 @@
                             onAction="#handleKpi"
                             styleClass="employee-nav-button"/>
 
+                     <Button
+                            text="≡   Reports"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleReports"
+                            styleClass="employee-nav-button"/>
+
                     <Button
                             fx:id="chatNavButton"
                             text="✉   Chat Center"
@@ -375,6 +382,7 @@
                                    wrapText="true"
                                    maxWidth="Infinity"
                                    GridPane.rowIndex="0"
+                                   styleClass="employee-tracking-value"
                                    GridPane.columnIndex="1"/>
 
 
@@ -388,6 +396,7 @@
                                    wrapText="true"
                                    maxWidth="Infinity"
                                    GridPane.rowIndex="1"
+                                   styleClass="employee-tracking-value"
                                    GridPane.columnIndex="1"/>
 
 
@@ -400,6 +409,7 @@
                                    text="-"
                                    wrapText="true"
                                    maxWidth="Infinity"
+                                   styleClass="employee-tracking-value"
                                    GridPane.rowIndex="2"
                                    GridPane.columnIndex="1"/>
 
@@ -413,6 +423,7 @@
                                    text="-"
                                    wrapText="true"
                                    maxWidth="Infinity"
+                                   styleClass="employee-tracking-value"
                                    GridPane.rowIndex="3"
                                    GridPane.columnIndex="1"/>
 
@@ -426,6 +437,7 @@
                                    text="-"
                                    wrapText="true"
                                    maxWidth="Infinity"
+                                   styleClass="employee-tracking-value"
                                    GridPane.rowIndex="4"
                                    GridPane.columnIndex="1"/>
 
@@ -440,6 +452,7 @@
                                    text="-"
                                    wrapText="true"
                                    maxWidth="Infinity"
+                                   styleClass="employee-tracking-value"
                                    GridPane.rowIndex="5"
                                    GridPane.columnIndex="1"/>
 

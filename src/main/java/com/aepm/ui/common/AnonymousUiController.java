@@ -157,8 +157,64 @@ public abstract class AnonymousUiController {
     @FXML protected void handleTasks() {navigate("/fxml/employee/employeeTask.fxml");}
     @FXML protected void handleKpi() {navigate("/fxml/employee/employeePerformance.fxml");}
     @FXML protected void handleAttendance() {navigate("/fxml/employee/employeeAttendance.fxml");}
-    @FXML protected void handleReports(ActionEvent event) {Stage stage =(Stage) ((Node) event.getSource()).getScene().getWindow();NavigationManager.navigate(stage,"/fxml/admin/adminReport.fxml");}
-    @FXML protected void handleAnonymousReport() {navigate("/fxml/employee/employeeAnonymousReport.fxml");}
+@FXML
+protected void handleReports(ActionEvent event) {
+
+    User user =
+            SessionManager.getCurrentUser();
+
+
+    if (user == null) {
+
+        message(
+                "Unable to identify the current user.",
+                false
+        );
+
+        return;
+    }
+
+
+    Stage stage =
+            (Stage) ((Node) event.getSource())
+                    .getScene()
+                    .getWindow();
+
+
+    long roleId =
+            user.getRoleId();
+
+
+    if (roleId == 3) {
+
+        // =====================================================
+        // EMPLOYEE REPORT
+        // =====================================================
+
+        NavigationManager.navigate(
+                stage,
+                "/fxml/employee/employeeReport.fxml"
+        );
+
+    } else if (roleId == 1) {
+
+        // =====================================================
+        // ADMIN REPORT
+        // =====================================================
+
+        NavigationManager.navigate(
+                stage,
+                "/fxml/admin/adminReport.fxml"
+        );
+
+    } else {
+
+        message(
+                "Reports are not available for this account.",
+                false
+        );
+    }
+}    @FXML protected void handleAnonymousReport() {navigate("/fxml/employee/employeeAnonymousReport.fxml");}
     @FXML protected void handleAnonymousReports() {navigate("/fxml/admin/adminAnonymousReports.fxml");}
     @FXML protected void handleUserManagement() {navigate("/fxml/admin/adminUserManagement.fxml");}
     @FXML protected void handleTaskManagement() {navigate("/fxml/admin/adminTask.fxml");}

@@ -30,7 +30,13 @@
             <Button text="⌂   Home" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleHome" styleClass="modern-nav-button" />
             <Button text="○   My Profile" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleProfile" styleClass="modern-nav-button" />
             <Button text="✓   My Tasks" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleTasks" styleClass="modern-nav-button" />
-            <Button text="▥   Performance" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleKpi" styleClass="modern-nav-button" />
+            <Button text="▥   My Performance" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleKpi" styleClass="modern-nav-button" />
+             <Button
+                            text="≡   Reports"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleReports"
+                            styleClass="employee-nav-button"/>
             <Button text="▦   My Attendance" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleAttendance" styleClass="modern-nav-button" />
             <Button text="▤   Reports" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleReports" styleClass="modern-nav-button" />
             <Button text="!   Anonymous Report" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#handleAnonymousReport" styleClass="modern-nav-button-active" />
