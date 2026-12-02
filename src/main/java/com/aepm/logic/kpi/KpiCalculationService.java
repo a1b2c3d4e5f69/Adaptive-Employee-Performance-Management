@@ -144,7 +144,44 @@ public class KpiCalculationService {
             List<Task> allTasks =
                     taskService
                             .getAllTasks();
+                                System.out.println(
+                        "========================================"
+                );
 
+                System.out.println(
+                        "[KPI DEBUG] Selected employee UUID: "
+                                + employeeId
+                );
+
+                System.out.println(
+                        "[KPI DEBUG] Evaluation period: "
+                                + startDate
+                                + " to "
+                                + endDate
+                );
+
+                System.out.println(
+                        "[KPI DEBUG] Total tasks loaded from task_tbl: "
+                                + allTasks.size()
+                );
+
+
+                for (Task task : allTasks) {
+
+                System.out.println(
+                        "[KPI DEBUG] TASK"
+                                + " | ID=" + task.getTaskId()
+                                + " | Employee=" + task.getAssignedEmployeeId()
+                                + " | Assigned Date=" + task.getAssignedDate()
+                                + " | Status=" + task.getTaskStatus()
+                                + " | Progress=" + task.getProgress()
+                );
+                }
+
+
+                System.out.println(
+                        "========================================"
+                );
 
             List<Task> employeeTasks =
                     allTasks.stream()

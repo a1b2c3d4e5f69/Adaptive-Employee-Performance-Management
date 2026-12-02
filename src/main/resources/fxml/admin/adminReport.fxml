@@ -127,7 +127,14 @@
                         onAction="#handleUserManagement"
                         styleClass="admin-nav-button"/>
 
-
+                    <Button
+                            fx:id="chatNavButton"
+                            text="✉   Chat Center"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleChat"
+                            styleClass="admin-nav-button"/>
+                            
                 <Button
                         text="✓   Task Management"
                         maxWidth="Infinity"

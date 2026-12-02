@@ -12,7 +12,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import com.aepm.ui.common.chat.ChatController;
 
+import javafx.event.ActionEvent;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.layout.BorderPane;
 import javafx.concurrent.Task;
 
 import javafx.event.ActionEvent;
@@ -36,6 +41,10 @@ import javafx.stage.Stage;
 
 import java.util.List;
 import java.util.Optional;
+import com.aepm.ui.common.chat.ChatController;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.layout.BorderPane;
 
 public class AdminUserManagementController {
 
@@ -49,7 +58,16 @@ public class AdminUserManagementController {
     @FXML
     private Label topNameLabel;
 
+        @FXML
+        private BorderPane pageRoot;
 
+        @FXML
+        private Button currentNavButton;
+
+        @FXML
+        private Button chatNavButton;
+
+        private ChatController chatController;
     // =========================================================
     // TABLE
     // =========================================================
@@ -692,7 +710,102 @@ public class AdminUserManagementController {
         thread.start();
     }
 
+        private void setChatNavigationActive() {
 
+        if (currentNavButton != null) {
+
+                currentNavButton
+                        .getStyleClass()
+                        .removeAll(
+                                "admin-nav-button",
+                                "admin-nav-button-active"
+                        );
+
+                currentNavButton
+                        .getStyleClass()
+                        .add(
+                                "admin-nav-button"
+                        );
+        }
+
+
+        if (chatNavButton != null) {
+
+                chatNavButton
+                        .getStyleClass()
+                        .removeAll(
+                                "admin-nav-button",
+                                "admin-nav-button-active"
+                        );
+
+                chatNavButton
+                        .getStyleClass()
+                        .add(
+                                "admin-nav-button-active"
+                        );
+        }
+        }
+
+
+        @FXML
+        private void handleChat(
+                ActionEvent event
+        ) {
+
+        try {
+
+                FXMLLoader loader =
+                        new FXMLLoader(
+                                getClass().getResource(
+                                        "/fxml/common/chat.fxml"
+                                )
+                        );
+
+
+                Parent chatRoot =
+                        loader.load();
+
+
+                if (chatController != null) {
+
+                chatController.stop();
+
+                chatController = null;
+                }
+
+
+                chatController =
+                        loader.getController();
+
+
+                setChatNavigationActive();
+
+
+                pageRoot.setCenter(
+                        chatRoot
+                );
+
+
+        } catch (Exception e) {
+
+                System.err.println(
+                        "Failed to open Admin Chat Center."
+                );
+
+                e.printStackTrace();
+        }
+        }
+
+
+        private void stopChatIfNeeded() {
+
+        if (chatController != null) {
+
+                chatController.stop();
+
+                chatController = null;
+        }
+        }
     // =========================================================
     // SAVE USER
     // =========================================================
@@ -1307,7 +1420,7 @@ public class AdminUserManagementController {
             ActionEvent event,
             String path
     ) {
-
+        stopChatIfNeeded();
         Stage stage =
                 (Stage) ((Node) event.getSource())
                         .getScene()

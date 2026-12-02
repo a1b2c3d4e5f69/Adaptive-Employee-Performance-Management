@@ -15,6 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane
+        fx:id="pageRoot"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="com.aepm.ui.admin.AdminUserManagementController"
         stylesheets="@../../css/app.css"
@@ -124,7 +125,13 @@
                             alignment="CENTER_LEFT"
                             onAction="#handleUserManagement"
                             styleClass="admin-nav-button-active"/>
-
+                    <Button
+                            fx:id="chatNavButton"
+                            text="✉   Chat Center"
+                            maxWidth="Infinity"
+                            alignment="CENTER_LEFT"
+                            onAction="#handleChat"
+                            styleClass="admin-nav-button"/>
                     <Button
                             text="✓   Task Management"
                             maxWidth="Infinity"
