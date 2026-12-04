@@ -372,20 +372,32 @@ public class AdminHomeController {
     }
 
         @FXML
-        private void handleReports(
-                ActionEvent event
-        ) {
+        private void handleReports(ActionEvent event) {
 
-        Stage stage =
-                (Stage) ((Node) event.getSource())
-                        .getScene()
-                        .getWindow();
+        try {
 
+                System.out.println(
+                        "[Admin Navigation] Opening: /fxml/admin/adminReport.fxml"
+                );
 
-        NavigationManager.navigate(
-                stage,
-                "/fxml/admin/adminReport.fxml"
-        );
+                Stage stage =
+                        (Stage) ((Node) event.getSource())
+                                .getScene()
+                                .getWindow();
+
+                NavigationManager.navigate(
+                        stage,
+                        "/fxml/admin/adminReport.fxml"
+                );
+
+        } catch (Exception e) {
+
+                System.err.println(
+                        "[Admin Navigation] Failed: /fxml/admin/adminReport.fxml"
+                );
+
+                e.printStackTrace();
+        }
         }
 
     @FXML

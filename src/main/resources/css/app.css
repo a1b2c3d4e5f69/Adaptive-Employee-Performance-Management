@@ -4349,3 +4349,9 @@
     -fx-font-weight: 500;
     -fx-text-fill: #111111;
 }
+
+.admin-field-value {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #172033;
+}

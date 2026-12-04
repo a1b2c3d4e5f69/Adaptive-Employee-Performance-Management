@@ -43,10 +43,11 @@
                     text="Performance Summary"
                     styleClass="admin-section-title"/>
 
-            <Label
-                    fx:id="employeeHeaderLabel"
-                    text="Employee"
-                    styleClass="admin-page-subtitle"/>
+                <Label
+                        fx:id="employeeHeaderLabel"
+                        text="Employee"
+                        wrapText="true"
+                        styleClass="admin-page-subtitle"/>
 
         </VBox>
 
@@ -115,10 +116,11 @@
                                     text="Employee"
                                     styleClass="admin-field-label"/>
 
-                            <Label
-                                    fx:id="employeeLabel"
-                                    text="-"
-                                    wrapText="true"/>
+                                <Label
+                                        fx:id="employeeLabel"
+                                        text="Employee"
+                                        wrapText="true"
+                                        styleClass="admin-field-va"/>
 
                         </VBox>
 
@@ -132,10 +134,10 @@
                                     text="Department"
                                     styleClass="admin-field-label"/>
 
-                            <Label
-                                    fx:id="departmentLabel"
-                                    text="-"/>
-
+                                <Label
+                                        fx:id="departmentLabel"
+                                        text="-"
+                                        styleClass="admin-field-value"/>
                         </VBox>
 
                     </HBox>
@@ -154,10 +156,11 @@
                                     text="Evaluation Period"
                                     styleClass="admin-field-label"/>
 
-                            <Label
-                                    fx:id="periodLabel"
-                                    text="-"
-                                    wrapText="true"/>
+                                <Label
+                                        fx:id="periodLabel"
+                                        text="-"
+                                        wrapText="true"
+                                        styleClass="admin-field-value"/>
 
                         </VBox>
 
@@ -232,9 +235,10 @@
 
                             <Region HBox.hgrow="ALWAYS"/>
 
-                            <Label
-                                    fx:id="productivityLabel"
-                                    text="-"/>
+                                <Label
+                                        fx:id="productivityLabel"
+                                        text="-"
+                                        styleClass="admin-field-value"/>
 
                         </HBox>
 
@@ -262,7 +266,8 @@
 
                             <Label
                                     fx:id="timelinessLabel"
-                                    text="-"/>
+                                    text="-"
+                                    styleClass="admin-field-value"/>
 
                         </HBox>
 
@@ -290,7 +295,8 @@
 
                             <Label
                                     fx:id="completionLabel"
-                                    text="-"/>
+                                    text="-"
+                                    styleClass="admin-field-value"/>
 
                         </HBox>
 
@@ -318,7 +324,8 @@
 
                             <Label
                                     fx:id="attendanceLabel"
-                                    text="-"/>
+                                    text="-"
+                                    styleClass="admin-field-value"/>
 
                         </HBox>
 
@@ -370,8 +377,8 @@
                                 fx:id="feedbackLabel"
                                 text="Loading feedback..."
                                 wrapText="true"
-                                maxWidth="Infinity"/>
-
+                                maxWidth="Infinity"
+                                style="-fx-text-fill: #111111;"/>
 
                         <Label
                                 fx:id="feedbackDateLabel"
