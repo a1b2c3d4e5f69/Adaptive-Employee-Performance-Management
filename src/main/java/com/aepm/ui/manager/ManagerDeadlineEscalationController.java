@@ -199,25 +199,13 @@ public class ManagerDeadlineEscalationController {
     }
 
     private void updateTabAppearance() {
+        if (riskHistoryMode) {
+            setActiveTab(riskTabButton, escalationTabButton);
+        } else {
+            setActiveTab(escalationTabButton, riskTabButton);
+        }
+    }
 
-        String activeStyle =
-            "-fx-background-color: #2563EB;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-weight: bold;" +
-            "-fx-background-radius: 8;" +
-            "-fx-padding: 11 20;";
-
-        String inactiveStyle =
-            "-fx-background-color: #F8FAFD;" +
-            "-fx-text-fill: #2563EB;" +
-            "-fx-font-weight: bold;" +
-            "-fx-border-color: #DCE5F2;" +
-            "-fx-border-radius: 8;" +
-            "-fx-background-radius: 8;" +
-            "-fx-padding: 11 20;";
-
-    }      
-     
     private String encode(String value) {
         return URLEncoder.encode(
             value, StandardCharsets.UTF_8);
