@@ -1,0 +1,107 @@
+schemaname,tablename,policyname,permissive,roles,cmd
+public,ai_config_tbl,ai_config_settings_admin_update_v1,PERMISSIVE,{authenticated},UPDATE
+public,ai_config_tbl,ai_config_settings_read_v1,PERMISSIVE,{authenticated},SELECT
+public,ai_performance_snapshot_tbl,ai_snapshot_manager_insert_v1,PERMISSIVE,{authenticated},INSERT
+public,ai_performance_snapshot_tbl,ai_snapshot_manager_select_v1,PERMISSIVE,{authenticated},SELECT
+public,ai_performance_snapshot_tbl,ai_snapshot_manager_update_v1,PERMISSIVE,{authenticated},UPDATE
+public,ai_recommendation_tbl,aepm_manager_insert_ai_recommendations,PERMISSIVE,{authenticated},INSERT
+public,ai_recommendation_tbl,aepm_manager_select_ai_recommendations,PERMISSIVE,{authenticated},SELECT
+public,ai_recommendation_tbl,employee_read_own_ai_recommendations,PERMISSIVE,{authenticated},SELECT
+public,announcement_attachment_tbl,Read permitted announcement attachments,PERMISSIVE,{authenticated},SELECT
+public,announcement_link_tbl,Read permitted announcement links,PERMISSIVE,{authenticated},SELECT
+public,anonymous_message_tbl,anonymous_message_rpc_only,RESTRICTIVE,{public},ALL
+public,anonymous_report_tbl,anonymous_report_rpc_only,RESTRICTIVE,{public},ALL
+public,attendance_qr_code_tbl,aepm_admin_create_qr,PERMISSIVE,{authenticated},INSERT
+public,attendance_qr_code_tbl,aepm_admin_view_qr,PERMISSIVE,{authenticated},SELECT
+public,attendance_record_tbl,aepm_view_attendance,PERMISSIVE,{authenticated},SELECT
+public,chat_attachment_tbl,chat_attachment_select_member,PERMISSIVE,{authenticated},SELECT
+public,chat_conversation_tbl,chat_conversation_select_member,PERMISSIVE,{authenticated},SELECT
+public,chat_member_tbl,chat_member_select_conversation_member,PERMISSIVE,{authenticated},SELECT
+public,chat_message_tbl,chat_message_select_member,PERMISSIVE,{authenticated},SELECT
+public,deadline_config,deadline_config_admin_update,PERMISSIVE,{authenticated},UPDATE
+public,deadline_config,deadline_config_read,PERMISSIVE,{authenticated},SELECT
+public,employee_daily_task_tbl,daily_task_employee_delete,PERMISSIVE,{authenticated},DELETE
+public,employee_daily_task_tbl,daily_task_employee_insert,PERMISSIVE,{authenticated},INSERT
+public,employee_daily_task_tbl,daily_task_employee_select,PERMISSIVE,{authenticated},SELECT
+public,employee_daily_task_tbl,daily_task_employee_update,PERMISSIVE,{authenticated},UPDATE
+public,escalation_rule_tbl,Admin can delete escalation rules,PERMISSIVE,{authenticated},DELETE
+public,escalation_rule_tbl,Admin can insert escalation rules,PERMISSIVE,{authenticated},INSERT
+public,escalation_rule_tbl,Admin can read escalation rules,PERMISSIVE,{authenticated},SELECT
+public,escalation_rule_tbl,Admin can update escalation rules,PERMISSIVE,{authenticated},UPDATE
+public,escalation_rule_tbl,Manager can read escalation rules,PERMISSIVE,{authenticated},SELECT
+public,holiday_tbl,holiday_delete_admin_policy,PERMISSIVE,{authenticated},DELETE
+public,holiday_tbl,holiday_insert_admin_policy,PERMISSIVE,{authenticated},INSERT
+public,holiday_tbl,holiday_select_policy,PERMISSIVE,{authenticated},SELECT
+public,holiday_tbl,holiday_update_admin_policy,PERMISSIVE,{authenticated},UPDATE
+public,investigation_tbl,anonymous_investigation_rpc_only,RESTRICTIVE,{public},ALL
+public,kpi_component_tbl,Admins can manage KPI components,PERMISSIVE,{authenticated},ALL
+public,kpi_component_tbl,Authenticated users can view active KPI components,PERMISSIVE,{authenticated},SELECT
+public,kpi_config_tbl,Admins can manage KPI configurations,PERMISSIVE,{authenticated},ALL
+public,kpi_config_tbl,Authenticated users can view active KPI configurations,PERMISSIVE,{authenticated},SELECT
+public,kpi_result_tbl,Admins can manage KPI results,PERMISSIVE,{authenticated},ALL
+public,kpi_result_tbl,Employees can view own KPI results,PERMISSIVE,{authenticated},SELECT
+public,kpi_result_tbl,Managers can view supervised employee KPI results,PERMISSIVE,{authenticated},SELECT
+public,notification_rule_tbl,Active admins manage notification rules,PERMISSIVE,{authenticated},ALL
+public,notification_tbl,Admin can create notifications,PERMISSIVE,{authenticated},INSERT
+public,notification_tbl,Manager can notify assigned employees,PERMISSIVE,{authenticated},INSERT
+public,notification_tbl,Users can read own notifications,PERMISSIVE,{authenticated},SELECT
+public,notification_tbl,Users can update own notifications,PERMISSIVE,{authenticated},UPDATE
+public,notification_template_tbl,Active admins manage notification templates,PERMISSIVE,{authenticated},ALL
+public,performance_feedback_tbl,Admins can view all performance feedback,PERMISSIVE,{authenticated},SELECT
+public,performance_feedback_tbl,Employees can view own performance feedback,PERMISSIVE,{authenticated},SELECT
+public,performance_feedback_tbl,Managers can create performance feedback,PERMISSIVE,{authenticated},INSERT
+public,performance_feedback_tbl,Managers can update own supervised performance feedback,PERMISSIVE,{authenticated},UPDATE
+public,performance_feedback_tbl,Managers can view performance feedback,PERMISSIVE,{authenticated},SELECT
+public,role_tbl,Authenticated users can read roles,PERMISSIVE,{authenticated},SELECT
+public,scheduled_announcement_tbl,Admins read own scheduled announcements,PERMISSIVE,{authenticated},SELECT
+public,system_announcement_tbl,announcement_sender_select,PERMISSIVE,{authenticated},SELECT
+public,task_assignment_tbl,task_assignment_insert,PERMISSIVE,{authenticated},INSERT
+public,task_assignment_tbl,task_assignment_select,PERMISSIVE,{authenticated},SELECT
+public,task_assignment_tbl,task_assignment_update,PERMISSIVE,{authenticated},UPDATE
+public,task_attachment_tbl,task_attachment_manager_insert,PERMISSIVE,{authenticated},INSERT
+public,task_attachment_tbl,task_attachment_select,PERMISSIVE,{authenticated},SELECT
+public,task_category_tbl,Admins can delete task categories,PERMISSIVE,{authenticated},DELETE
+public,task_category_tbl,Admins can insert task categories,PERMISSIVE,{authenticated},INSERT
+public,task_category_tbl,Admins can update task categories,PERMISSIVE,{authenticated},UPDATE
+public,task_category_tbl,Admins can view task categories,PERMISSIVE,{authenticated},SELECT
+public,task_category_tbl,Employees can view active task categories,PERMISSIVE,{authenticated},SELECT
+public,task_category_tbl,Managers can view active task categories,PERMISSIVE,{authenticated},SELECT
+public,task_chat_message_tbl,task_chat_insert,PERMISSIVE,{authenticated},INSERT
+public,task_chat_message_tbl,task_chat_select,PERMISSIVE,{authenticated},SELECT
+public,task_dependency_tbl,Admins can create task dependencies,PERMISSIVE,{authenticated},INSERT
+public,task_dependency_tbl,Admins can delete task dependencies,PERMISSIVE,{authenticated},DELETE
+public,task_dependency_tbl,Admins can update task dependencies,PERMISSIVE,{authenticated},UPDATE
+public,task_dependency_tbl,Admins can view task dependencies,PERMISSIVE,{authenticated},SELECT
+public,task_dependency_tbl,Authenticated users can view active dependencies,PERMISSIVE,{authenticated},SELECT
+public,task_escalation_tbl,Admin can insert task escalations,PERMISSIVE,{authenticated},INSERT
+public,task_escalation_tbl,Admin can read task escalations,PERMISSIVE,{authenticated},SELECT
+public,task_escalation_tbl,Employee can read own escalations,PERMISSIVE,{authenticated},SELECT
+public,task_escalation_tbl,Employee can read own task escalations,PERMISSIVE,{authenticated},SELECT
+public,task_escalation_tbl,Manager can read assigned employee escalations,PERMISSIVE,{authenticated},SELECT
+public,task_escalation_tbl,Managers can read own team member escalations,PERMISSIVE,{authenticated},SELECT
+public,task_progress_evidence_tbl,employee_insert_own_progress_evidence,PERMISSIVE,{authenticated},INSERT
+public,task_progress_evidence_tbl,employee_select_own_progress_evidence,PERMISSIVE,{authenticated},SELECT
+public,task_progress_evidence_tbl,manager_select_employee_progress_evidence,PERMISSIVE,{authenticated},SELECT
+public,task_progress_submission_tbl,employee_insert_own_progress_submission,PERMISSIVE,{authenticated},INSERT
+public,task_progress_submission_tbl,employee_select_own_progress_submission,PERMISSIVE,{authenticated},SELECT
+public,task_progress_submission_tbl,manager_select_employee_progress_submission,PERMISSIVE,{authenticated},SELECT
+public,task_progress_submission_tbl,manager_update_employee_progress_submission,PERMISSIVE,{authenticated},UPDATE
+public,task_progress_tbl,Admins can view all task progress,PERMISSIVE,{authenticated},SELECT
+public,task_progress_tbl,Employees can insert own task progress,PERMISSIVE,{authenticated},INSERT
+public,task_progress_tbl,Employees can view own task progress,PERMISSIVE,{authenticated},SELECT
+public,task_progress_tbl,Managers can view managed task progress,PERMISSIVE,{authenticated},SELECT
+public,task_tbl,Admins can view all tasks,PERMISSIVE,{authenticated},SELECT
+public,task_tbl,Employees can update own tasks,PERMISSIVE,{authenticated},UPDATE
+public,task_tbl,Employees can view own tasks,PERMISSIVE,{authenticated},SELECT
+public,task_tbl,Managers can create tasks,PERMISSIVE,{authenticated},INSERT
+public,task_tbl,Managers can update own managed tasks,PERMISSIVE,{authenticated},UPDATE
+public,task_tbl,Managers can view own managed tasks,PERMISSIVE,{authenticated},SELECT
+public,task_tbl,Team members can view assigned tasks,PERMISSIVE,{authenticated},SELECT
+public,user_tbl,Administrators can read all users,PERMISSIVE,{authenticated},SELECT
+public,user_tbl,Administrators can update all users,PERMISSIVE,{authenticated},UPDATE
+public,user_tbl,Managers can view active employees,PERMISSIVE,{authenticated},SELECT
+public,user_tbl,Users can create own profile,PERMISSIVE,{authenticated},INSERT
+public,user_tbl,Users can read own profile,PERMISSIVE,{authenticated},SELECT
+public,user_tbl,Users can update own profile,PERMISSIVE,{authenticated},UPDATE
+public,working_hours_tbl,working_hours_select_authenticated,PERMISSIVE,{authenticated},SELECT
+public,working_hours_tbl,working_hours_update_admin,PERMISSIVE,{authenticated},UPDATE
